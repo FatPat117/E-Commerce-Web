@@ -1,0 +1,40 @@
+{
+        "common": {
+                "loading": "लोड होत आहे..."
+        },
+        "header": {
+                "login": "लॉगिन",
+                "support24": "24/7 सपोर्ट"
+        },
+        "nav": {
+                "home": "मुख्यपृष्ठ",
+                "shop": "दुकान",
+                "blog": "ब्लॉग",
+                "aboutUs": "आमच्याबद्दल",
+                "contactUs": "संपर्क"
+        },
+        "search": {
+                "allCategory": "सर्व वर्ग",
+                "selectCategory": "वर्ग निवडा",
+                "placeholder": "शोधा...",
+                "button": "शोध"
+        },
+        "footer": {
+                "address": "पत्ता: 1234 Main Street, Cajun",
+                "phone": "फोन: +123456789",
+                "email": "ईमेल: support@gmail.com",
+                "usefulLink": "उपयुक्त दुवे",
+                "aboutUs": "आमच्याबद्दल",
+                "aboutOurShop": "आमच्या दुकानाबद्दल",
+                "deliveryInfo": "वितरण माहिती",
+                "privacyPolicy": "गोपनीयता धोरण",
+                "blogs": "ब्लॉग",
+                "ourService": "आमची सेवा",
+                "companyProfile": "कंपनी प्रोफाइल",
+                "joinOurShop": "दुकानात सामील व्हा",
+                "newsletterHint": "नवीन उत्पादे आणि ऑफरसाठी ईमेल अपडेट मिळवा",
+                "emailPlaceholder": "तुमचा ईमेल टाका",
+                "subscribe": "सदस्यता घ्या",
+                "copyright": "कॉपीराइट ©2025: सर्व हक्क राखीव"
+        }
+}

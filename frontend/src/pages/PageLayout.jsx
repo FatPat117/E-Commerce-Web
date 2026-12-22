@@ -10,9 +10,9 @@ const PageLayout = () => {
         const { categories } = useSelector((state) => state.home);
         useEffect(() => {
                 dispatch(get_category());
-        }, []);
+        }, [dispatch]);
         return (
-                <div className="w-full h-screen bg-white">
+                <div className="storefront min-h-screen bg-white">
                         <Header categories={categories} />
 
                         <main className="">

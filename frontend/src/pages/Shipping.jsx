@@ -1,14 +1,19 @@
+import CheckoutSteps from "../components/CheckoutSteps";
 import React, { useState } from "react";
-import { IoIosArrowForward } from "react-icons/io";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { place_order } from "../store/reducers/orderReducer.js";
-import { URL } from "../utils/utils.js";
 
 const Shipping = () => {
+        const { state: locationState } = useLocation();
         const {
-                state: { products, price, shippingFee, items },
-        } = useLocation();
+                products = [],
+                price = 0,
+                shippingFee = 0,
+                items = 0,
+                voucherCode = "",
+                voucherDiscount = 0,
+        } = locationState || {};
         const navigate = useNavigate();
         const dispatch = useDispatch();
         const { userInfo } = useSelector((state) => state.auth);
@@ -47,6 +52,7 @@ const Shipping = () => {
                                 shippingInfo: state,
                                 userInfo: userInfo,
                                 navigate,
+                                voucherCode,
                         })
                 );
         };
@@ -54,31 +60,9 @@ const Shipping = () => {
         return (
                 <div>
                         {/* Banner */}
-                        <section
-                                style={{ backgroundImage: `url(${URL}/images/banner/shop.png)` }}
-                                className={` h-[240px] bg-cover bg-no-repeat relative bg-left md-lg:mt-10`}
-                        >
-                                <div className="absolute left-0 top-0 w-full h-full bg-[#2422228a]">
-                                        <div className=" w-[80%] md-lg:w-[85%] lg:w-[90%] h-full mx-auto">
-                                                <div className="flex flex-col justify-center items-center gap-1 w-full h-full text-white">
-                                                        <h2 className="text-3xl font-bold">Shipping Page</h2>
-                                                        <div className="flex justify-center items-center gap-2 text-2xl w-full lg:mt-2">
-                                                                <Link to="/">Home</Link>
-                                                                <span className="mt-1">
-                                                                        <IoIosArrowForward />
-                                                                </span>
-                                                                <span className="underline text-blue-300">
-                                                                        Shipping
-                                                                </span>
-                                                        </div>
-                                                </div>
-                                        </div>
-                                </div>
-                        </section>
-
-                        {/* Main Shipping Page */}
-                        <section className="bg-[#eeeeee]">
-                                <div className="w-[85%] md:w-[90%] mx-auto py-16">
+                        <section className="checkout-page bg-[#eeeeee]">
+                                <CheckoutSteps current={1} />
+                                <div className="shop-width pb-12">
                                         <div className="w-full flex flex-wrap">
                                                 {/* Shipping Form and Order Detais */}
                                                 <div className="w-full md-lg:w-[67%]">
@@ -269,41 +253,15 @@ const Shipping = () => {
                                                                         )}
 
                                                                         {res && (
-                                                                                <div className="flex flex-col gap-1">
-                                                                                        <h2 className="text-slate-600 font-semibold pb-2">
-                                                                                                Deliver To {state.name}
-                                                                                        </h2>
-                                                                                        <p>
-                                                                                                <span className="bg-blue-200 text-blue-800 text-sm font-medium mr-2 px-2 py-1 rounded">
-                                                                                                        Home
-                                                                                                </span>
-                                                                                                <span>
-                                                                                                        {state.phone}
-                                                                                                        {
-                                                                                                                state.address
-                                                                                                        }{" "}
-                                                                                                        {state.province}{" "}
-                                                                                                        {state.city}{" "}
-                                                                                                        {state.area}
-                                                                                                </span>
-                                                                                                <span
-                                                                                                        className="text-indigo-500 cursor-pointer"
-                                                                                                        onClick={() =>
-                                                                                                                setRes(
-                                                                                                                        false
-                                                                                                                )
-                                                                                                        }
-                                                                                                >
-                                                                                                        {" "}
-                                                                                                        Change
-                                                                                                </span>
-                                                                                        </p>
-
-                                                                                        <p className="text-slate-600 text-sm mt-2">
-                                                                                                Email To {state.email}
-                                                                                        </p>
+                                                                                <div className="delivery-address">
+                                                                                        <div>
+                                                                                                <strong>{state.name}</strong>
+                                                                                                <button type="button" onClick={() => setRes(false)}>Change</button>
+                                                                                        </div>
+                                                                                        <p>{state.phone}</p>
+                                                                                        <p>{[state.address, state.area, state.city, state.province, state.post].filter(Boolean).join(", ")}</p>
                                                                                 </div>
-                                                                        )}
+                                                                                )}
                                                                 </div>
 
                                                                 {/* Cart info */}
@@ -337,7 +295,7 @@ const Shipping = () => {
                                                                                                                         <div className="flex w-full gap-2 sm:w-7/12">
                                                                                                                                 <div className="flex gap-2 items-center justify-start">
                                                                                                                                         <img
-                                                                                                                                                className="w-[80px] h-[80px]"
+                                                                                                                                                className="w-[80px] h-[80px] object-contain"
                                                                                                                                                 src={
                                                                                                                                                         data
                                                                                                                                                                 ?.productInfo
@@ -431,7 +389,7 @@ const Shipping = () => {
                                                 </div>
 
                                                 {/* Order summary */}
-                                                <div className="w-full md-lg:w-[33%] mt-5">
+                                                <div className="w-full md-lg:w-[33%] mt-5 md-lg:mt-0">
                                                         <div className="pl-0 md-lg:pl-3 pt-5 md-lg:pt-0">
                                                                 <div className="bg-white p-3 text-slate-600 flex flex-col gap-3">
                                                                         <h2 className="text-xl font-bold">
@@ -444,6 +402,19 @@ const Shipping = () => {
                                                                                 </span>
                                                                                 <span className="">${price}</span>
                                                                         </div>
+
+                                                                        {voucherDiscount > 0 && (
+                                                                                <div className="flex justify-between items-center text-green-700">
+                                                                                        <span className="font-semibold">
+                                                                                                Voucher (
+                                                                                                {voucherCode}):
+                                                                                        </span>
+                                                                                        <span>
+                                                                                                -$
+                                                                                                {voucherDiscount}
+                                                                                        </span>
+                                                                                </div>
+                                                                        )}
 
                                                                         {/* Shopping Fee */}
                                                                         <div className="flex justify-between items-center">
@@ -458,7 +429,15 @@ const Shipping = () => {
                                                                                 <span className="font-semibold">
                                                                                         Total Payment:
                                                                                 </span>
-                                                                                <span> ${price + shippingFee}</span>
+                                                                                <span>
+                                                                                        {" "}
+                                                                                        $
+                                                                                        {Math.max(
+                                                                                                0,
+                                                                                                price -
+                                                                                                        voucherDiscount
+                                                                                        ) + shippingFee}
+                                                                                </span>
                                                                         </div>
 
                                                                         {/* Total */}
@@ -468,7 +447,12 @@ const Shipping = () => {
                                                                                 </span>
                                                                                 <span className="font-bold text-xl text-[#059473]">
                                                                                         {" "}
-                                                                                        ${price + shippingFee}
+                                                                                        $
+                                                                                        {Math.max(
+                                                                                                0,
+                                                                                                price -
+                                                                                                        voucherDiscount
+                                                                                        ) + shippingFee}
                                                                                 </span>
                                                                         </div>
 
@@ -478,7 +462,7 @@ const Shipping = () => {
                                                                                 className={` px-5 py-[8px] rounded-sm   text-md text-white uppercase ${
                                                                                         res
                                                                                                 ? "bg-green-500 hover:shadow-red-500/50 hover:shadow-md font-semibold cursor-pointer"
-                                                                                                : "bg-red-300 cursor-not-allowed"
+                                                                                                : "bg-slate-400 cursor-not-allowed"
                                                                                 }`}
                                                                         >
                                                                                 Place Order

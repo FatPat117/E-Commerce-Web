@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { get_order } from "../../store/reducers/orderReducer";
+import orderSocket from "../../utils/orderSocket";
 const Orders = () => {
         const navigate = useNavigate();
         const [state, setState] = useState("all");
@@ -9,8 +10,22 @@ const Orders = () => {
         const { userInfo } = useSelector((state) => state.auth);
         const { myOrders } = useSelector((state) => state.order);
         useEffect(() => {
-                dispatch(get_order({ customerId: userInfo.id, status: state }));
-        }, [state, userInfo.id, dispatch]);
+                if (userInfo?.id) {
+                        dispatch(get_order({ customerId: userInfo.id, status: state }));
+                }
+        }, [state, userInfo?.id, dispatch]);
+
+        useEffect(() => {
+                if (!userInfo?.id) return;
+
+                orderSocket.emit("add_user", userInfo.id, userInfo);
+                const handleOrderStatusUpdated = () => {
+                        dispatch(get_order({ customerId: userInfo.id, status: state }));
+                };
+
+                orderSocket.on("order_status_updated", handleOrderStatusUpdated);
+                return () => orderSocket.off("order_status_updated", handleOrderStatusUpdated);
+        }, [dispatch, state, userInfo]);
 
         const redirect = (order) => {
                 let items = 0;
@@ -48,7 +63,7 @@ const Orders = () => {
                                 {" "}
                                 {/* Table */}
                                 <div className="relative overflow-x-auto rounded-md">
-                                        <table className="w-full text-sm text-left text-gray-500 ">
+                                        <table className="buyer-orders w-full text-sm text-left text-gray-500 ">
                                                 <thead className="text-xs text-gray-700 uppercase bg-gray-200 ">
                                                         <tr>
                                                                 <th scope="col" className="px-6 py-3">
@@ -91,28 +106,29 @@ const Orders = () => {
                                                                                         scope="row"
                                                                                         className="px-6 py-4 font-medium whitespace-nowrap"
                                                                                 >
-                                                                                        {data.paymentStatus}
+                                                                                        <span className="order-state">{data.paymentStatus}</span>
                                                                                 </td>
                                                                                 <td
                                                                                         scope="row"
                                                                                         className="px-6 py-4 font-medium whitespace-nowrap"
                                                                                 >
-                                                                                        {data.deliveryStatus}
+                                                                                        <span className="order-state">{data.deliveryStatus}</span>
                                                                                 </td>
                                                                                 <td
                                                                                         scope="row"
                                                                                         className="px-6 py-4 font-medium whitespace-nowrap"
                                                                                 >
                                                                                         <Link
-                                                                                                to={`/dashboard/order/${data._id}  `}
+                                                                                                to={`/dashboard/order/${data._id}`}
                                                                                         >
                                                                                                 <span className="bg-green-200 font-semibold text-md mr-2 px-3 py-[2px] rounded-md">
                                                                                                         View
                                                                                                 </span>
                                                                                         </Link>
 
-                                                                                        {data.paymentStatus !=
-                                                                                                "paid" && (
+                                                                                        {data.paymentStatus !== "paid" &&
+                                                                                                data.paymentStatus !==
+                                                                                                        "cod" && (
                                                                                                 <span
                                                                                                         onClick={() =>
                                                                                                                 redirect(

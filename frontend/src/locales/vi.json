@@ -1,0 +1,235 @@
+{
+        "store": {
+                "all": "Tất cả",
+                "highlights": "Nổi bật",
+                "spotlight": "Tiêu điểm",
+                "shopNow": "Mua ngay",
+                "categories": "Danh mục sản phẩm",
+                "viewAll": "Xem tất cả",
+                "audio": "Bộ sưu tập âm thanh",
+                "sound": "Chạm vào",
+                "rhythm": "giai điệu.",
+                "Footwear": "Giày dép",
+                "FootwearTitle": "Bước chất",
+                "Watches": "Đồng hồ",
+                "WatchesTitle": "Đúng nhịp",
+                "picks": "Khám phá",
+                "featured": "Nổi bật",
+                "latest": "Hàng mới",
+                "top": "Đánh giá cao",
+                "deals": "Ưu đãi",
+                "save": "Thêm vào yêu thích",
+                "details": "Xem chi tiết",
+                "buy": "Mua ngay",
+                "add": "Thêm vào giỏ"
+        },
+        "guide": {
+                "cart": "Giỏ hàng",
+                "shipping": "Giao hàng",
+                "payment": "Thanh toán",
+                "title": "Cẩm nang mua sắm",
+                "audio": "Chọn tai nghe khi di chuyển",
+                "audioTip": "Tai nghe có thể gập sẽ tiết kiệm chỗ trong túi. Nếu bạn đeo kính, hãy chọn đệm tai mềm và kiểm tra độ ôm của quai đeo.",
+                "footwear": "Chọn giày vừa chân",
+                "footwearTip": "Đo cả hai bàn chân khi mang đôi tất bạn thường dùng. Đối chiếu số đo của chân dài hơn với bảng kích thước của cửa hàng.",
+                "watches": "Chọn đồng hồ vừa cổ tay",
+                "watchesTip": "Đo vòng cổ tay tại vị trí bạn thường đeo đồng hồ. So sánh với chiều dài dây có thể điều chỉnh và kiểm tra thêm độ rộng mặt đồng hồ.",
+                "about": "EasyShop quy tụ nhiều cửa hàng để bạn dễ tìm đồ thời trang, đồ gia dụng và thiết bị điện tử.",
+                "how": "Bạn có thể so sánh giá, đọc đánh giá, lưu món yêu thích và nhắn tin cho người bán. Theo dõi từng lần mua tại mục Đơn hàng của tôi.",
+                "help": "Bạn có thể hỏi trực tiếp người bán về sản phẩm. Nếu đã mua hàng, hãy kiểm tra chi tiết đơn trước khi liên hệ.",
+                "orders": "Đơn hàng của tôi",
+                "chat": "Nhắn cho người bán",
+                "account": "Tài khoản",
+                "saved": "Yêu thích",
+                "up": "Lên đầu trang"
+        },
+        "common": {
+                "loading": "Đang tải..."
+        },
+        "header": {
+                "login": "Đăng nhập",
+                "support24": "Hỗ trợ 24/7"
+        },
+        "nav": {
+                "home": "Trang chủ",
+                "shop": "Cửa hàng",
+                "blog": "Blog",
+                "aboutUs": "Giới thiệu",
+                "contactUs": "Liên hệ"
+        },
+        "search": {
+                "allCategory": "Tất cả danh mục",
+                "selectCategory": "Chọn danh mục",
+                "placeholder": "Tìm kiếm...",
+                "button": "Tìm"
+        },
+        "cart": {
+                "stockLimit": "Số lượng tối đa trong kho là {{stock}}"
+        },
+        "product": {
+                "outOfStock": "Hết hàng",
+                "minQuantity": "Số lượng tối thiểu là 1"
+        },
+        "wishlist": {
+                "movedToCart": "Đã chuyển từ yêu thích vào giỏ hàng",
+                "productNotFound": "Không tìm thấy sản phẩm",
+                "actionFailed": "Thao tác thất bại. Vui lòng thử lại."
+        },
+        "api": {
+                "cart": {
+                        "productAdded": "Đã thêm sản phẩm vào giỏ hàng",
+                        "updated": "Đã cập nhật giỏ hàng",
+                        "quantityExceedsStock": "Số lượng vượt quá tồn kho",
+                        "productDeleted": "Đã xóa sản phẩm khỏi giỏ hàng",
+                        "quantityIncreased": "Đã cập nhật số lượng trong giỏ",
+                        "quantityDecreased": "Đã cập nhật số lượng trong giỏ"
+                },
+                "wishlist": {
+                        "alreadyInWishlist": "Sản phẩm đã có trong danh sách yêu thích",
+                        "added": "Đã thêm vào danh sách yêu thích",
+                        "removed": "Đã xóa khỏi danh sách yêu thích"
+                },
+                "customer": {
+                        "emailInUse": "Email này đã được đăng ký",
+                        "registerSuccess": "Đăng ký thành công",
+                        "invalidEmail": "Email không hợp lệ",
+                        "loginSuccess": "Đăng nhập thành công",
+                        "logoutSuccess": "Đã đăng xuất",
+                        "googleCredentialRequired": "Cần dữ liệu đăng nhập Google",
+                        "googleTokenInvalid": "Token Google không hợp lệ",
+                        "googlePayloadInvalid": "Dữ liệu tài khoản Google không hợp lệ",
+                        "googleAuthSuccess": "Đăng nhập Google thành công"
+                },
+                "review": {
+                        "added": "Gửi đánh giá thành công"
+                },
+                "home": {
+                        "noCategories": "Không tìm thấy danh mục",
+                        "noProducts": "Không tìm thấy sản phẩm"
+                },
+                "order": {
+                        "notFound": "Không tìm thấy đơn hàng",
+                        "invalidProducts": "Dữ liệu đơn hàng không hợp lệ",
+                        "placedSuccess": "Đặt hàng thành công",
+                        "noOrders": "Không có đơn hàng",
+                        "notUpdated": "Không thể cập nhật đơn hàng",
+                        "statusUpdated": "Đã cập nhật trạng thái đơn hàng",
+                        "statusChangedToast": "Trạng thái đơn hàng: {{status}}",
+                        "socketTitle": "Cập nhật trạng thái đơn hàng",
+                        "socketMessage": "Đơn hàng của bạn hiện là: {{status}}"
+                },
+                "payment": {
+                        "intentNotCreated": "Không thể khởi tạo thanh toán",
+                        "intentCreated": "Đã bắt đầu thanh toán",
+                        "confirmed": "Thanh toán đã được xác nhận",
+                        "codConfirmed": "Đã xác nhận thanh toán khi nhận hàng (COD)",
+                        "orderNotFoundRetry": "Không tìm thấy đơn hàng. Vui lòng đặt hàng lại.",
+                        "codConfirmFailed": "Không thể xác nhận đơn COD"
+                },
+                "auth": {
+                        "loginRequired": "Vui lòng đăng nhập để tiếp tục",
+                        "googleLoginFailed": "Đăng nhập Google thất bại",
+                        "googleRegisterFailed": "Đăng ký bằng Google thất bại"
+                },
+                "validation": {
+                        "invalidField": "{{field}} không hợp lệ"
+                },
+                "errors": {
+                        "productNotFound": "Không tìm thấy sản phẩm",
+                        "userNotFound": "Không tìm thấy người dùng",
+                        "allFieldsRequired": "Vui lòng điền đầy đủ thông tin",
+                        "passwordIncorrect": "Mật khẩu không đúng",
+                        "customerNotFound": "Không tìm thấy khách hàng",
+                        "routeNotFound": "Không tìm thấy trang"
+                },
+                "orderStatus": {
+                        "pending": "Chờ xử lý",
+                        "placed": "Đã đặt",
+                        "cancelled": "Đã hủy",
+                        "warehouse": "Tại kho",
+                        "paid": "Đã thanh toán",
+                        "cod": "Thanh toán khi nhận hàng",
+                        "processing": "Đang xử lý",
+                        "shipped": "Đang giao",
+                        "delivered": "Đã giao"
+                },
+                "chat": {
+                        "seller": "Người bán",
+                        "sentAMessage": "đã gửi tin nhắn",
+                        "toast": "{{name}}: {{text}}",
+                        "newMessageFrom": "Tin nhắn mới từ {{name}}"
+                }
+        },
+        "stripe": {
+                "unexpected": "Thanh toán gặp lỗi. Vui lòng thử lại.",
+                "errors": {
+                        "authentication_required": "Giao dịch cần xác thực. Vui lòng thử lại và hoàn tất bước xác minh.",
+                        "card_declined": "Thẻ bị từ chối. Thử thẻ khác hoặc liên hệ ngân hàng.",
+                        "expired_card": "Thẻ đã hết hạn. Vui lòng dùng thẻ khác.",
+                        "incorrect_cvc": "Mã bảo mật (CVC) không đúng.",
+                        "incorrect_number": "Số thẻ không đúng.",
+                        "incorrect_zip": "Mã bưu điện không đúng.",
+                        "insufficient_funds": "Số dư thẻ không đủ.",
+                        "invalid_cvc": "Mã bảo mật (CVC) không hợp lệ.",
+                        "invalid_expiry_month": "Tháng hết hạn không hợp lệ.",
+                        "invalid_expiry_year": "Năm hết hạn không hợp lệ.",
+                        "invalid_number": "Số thẻ không hợp lệ.",
+                        "processing_error": "Lỗi xử lý thẻ. Vui lòng thử lại sau ít phút.",
+                        "generic_decline": "Thẻ bị từ chối. Thử thẻ khác hoặc liên hệ ngân hàng.",
+                        "lost_card": "Thẻ được báo mất. Vui lòng dùng thẻ khác.",
+                        "stolen_card": "Thẻ được báo mất cắp. Vui lòng dùng thẻ khác.",
+                        "try_again_later": "Không thể xử lý thanh toán lúc này. Vui lòng thử lại sau.",
+                        "withdrawal_count_limit_exceeded": "Vượt giới hạn giao dịch hoặc rút tiền của thẻ.",
+                        "payment_intent_authentication_failure": "Xác thực thanh toán thất bại. Vui lòng thử lại.",
+                        "amount_too_large": "Số tiền vượt quá hạn mức cho phương thức này.",
+                        "amount_too_small": "Số tiền quá nhỏ.",
+                        "balance_insufficient": "Số dư thẻ hoặc tài khoản không đủ.",
+                        "do_not_honor": "Ngân hàng từ chối giao dịch. Liên hệ ngân hàng để biết chi tiết.",
+                        "duplicate_transaction": "Có thể là giao dịch trùng. Kiểm tra sao kê trước khi thử lại.",
+                        "fraudulent": "Giao dịch bị chặn vì lý do bảo mật.",
+                        "invalid_account": "Thẻ hoặc tài khoản không hợp lệ.",
+                        "new_account_information_available": "Cần cập nhật thông tin thẻ. Thử lại với thông tin mới nhất.",
+                        "no_action_taken": "Ngân hàng chưa hoàn tất thanh toán. Thử lại hoặc dùng thẻ khác.",
+                        "not_permitted": "Thẻ không được phép cho loại thanh toán này.",
+                        "pickup_card": "Thẻ không thể dùng cho giao dịch này. Liên hệ ngân hàng.",
+                        "pin_try_exceeded": "Nhập sai mã PIN quá nhiều lần. Liên hệ ngân hàng.",
+                        "reenter_transaction": "Ngân hàng không xử lý được. Vui lòng thử lại.",
+                        "restricted_card": "Thẻ không được dùng cho loại mua hàng này.",
+                        "revocation_of_all_authorizations": "Thẻ bị từ chối. Liên hệ ngân hàng.",
+                        "revocation_of_authorization": "Thẻ bị từ chối. Liên hệ ngân hàng.",
+                        "security_violation": "Thanh toán bị từ chối vì lý do bảo mật.",
+                        "service_not_allowed": "Thẻ không hỗ trợ loại thanh toán này.",
+                        "stop_payment_order": "Thanh toán bị dừng. Liên hệ ngân hàng.",
+                        "testmode_decline": "Thẻ test bị từ chối (theo kịch bản thử nghiệm).",
+                        "transaction_not_allowed": "Ngân hàng không cho phép giao dịch này.",
+                        "call_issuer": "Ngân hàng từ chối. Gọi số hotline sau thẻ.",
+                        "card_not_supported": "Loại thẻ không được hỗ trợ.",
+                        "currency_not_supported": "Thẻ không hỗ trợ loại tiền này.",
+                        "email_invalid": "Địa chỉ email không hợp lệ.",
+                        "invalid_request_error": "Yêu cầu thanh toán không hợp lệ. Tải lại trang và thử lại.",
+                        "parameter_invalid_empty": "Thiếu thông tin bắt buộc.",
+                        "payment_method_unactivated": "Phương thức thanh toán chưa được kích hoạt.",
+                        "resource_missing": "Thiếu thông tin thanh toán. Vui lòng bắt đầu lại.",
+                        "setup_intent_unexpected_state": "Phiên thanh toán không hợp lệ. Vui lòng bắt đầu lại.",
+                        "payment_intent_unexpected_state": "Phiên thanh toán không hợp lệ. Vui lòng bắt đầu lại."
+                }
+        },
+        "footer": {
+                "address": "Địa chỉ: 1234 Main Street, Cajun",
+                "phone": "Điện thoại: +123456789",
+                "email": "Email: support@gmail.com",
+                "usefulLink": "Liên kết hữu ích",
+                "aboutUs": "Về chúng tôi",
+                "aboutOurShop": "Về cửa hàng",
+                "deliveryInfo": "Thông tin giao hàng",
+                "privacyPolicy": "Chính sách bảo mật",
+                "blogs": "Blog",
+                "ourService": "Dịch vụ",
+                "companyProfile": "Hồ sơ công ty",
+                "joinOurShop": "Tham gia cửa hàng",
+                "newsletterHint": "Nhận email cập nhật sản phẩm và ưu đãi mới nhất",
+                "emailPlaceholder": "Nhập email của bạn",
+                "subscribe": "Đăng ký",
+                "copyright": "Bản quyền ©2025: Mọi quyền được bảo lưu"
+        }
+}

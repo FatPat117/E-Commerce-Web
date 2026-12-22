@@ -1,8 +1,10 @@
-import React, { useEffect } from "react";
+import CheckoutSteps from "../components/CheckoutSteps";
+import React, { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import { IoIosArrowForward } from "react-icons/io";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
+import api from "../api/api.js";
 import {
         delete_cart_product,
         get_cart_products,
@@ -10,34 +12,53 @@ import {
         quantity_decrement,
         quantity_increment,
 } from "../store/reducers/cartReducer.js";
-import { URL } from "../utils/utils.js";
+import { translateApiMessage } from "../utils/translateApiMessage.js";
 
 const Cart = () => {
         const dispatch = useDispatch();
+        const { t } = useTranslation();
         const { userInfo } = useSelector((state) => state.auth);
         const { cartProducts, outOfStockProducts, price, shippingFee, buyProductItem, successMessage, errorMessage } =
                 useSelector((state) => state.cart);
         const navigate = useNavigate();
+        const [voucherInput, setVoucherInput] = useState("");
+        const [appliedVoucher, setAppliedVoucher] = useState(null);
+        const [voucherBusy, setVoucherBusy] = useState(false);
+
+        const itemsSubtotal = price;
+        const voucherDiscount = appliedVoucher?.discount || 0;
+        const afterDiscount = Math.max(0, itemsSubtotal - voucherDiscount);
+        const orderGrandTotal = afterDiscount + shippingFee;
 
         useEffect(() => {
-                dispatch(get_cart_products(userInfo.id));
-        }, []);
+                setAppliedVoucher(null);
+                setVoucherInput("");
+        }, [price, buyProductItem]);
+
+        useEffect(() => {
+                if (userInfo?.id) {
+                        dispatch(get_cart_products(userInfo.id));
+                } else {
+                        navigate("/login");
+                }
+        }, [dispatch, userInfo?.id, navigate]);
 
         const handleDeleteCartProduct = (cartId) => {
                 dispatch(delete_cart_product(cartId));
         };
 
-        const incrementCartProduct = (cartId, quantity, stock) => {
+        const incrementCartProduct = (cartId, quantity, poolStock) => {
                 const temp = quantity + 1;
+                const maxInCart = quantity + poolStock;
 
-                if (temp <= stock) {
+                if (temp <= maxInCart) {
                         dispatch(quantity_increment({ cartId, quantity: temp }));
                 } else {
-                        toast.error(`The Product Limit is ${stock}`);
+                        toast.error(t("cart.stockLimit", { stock: maxInCart }));
                 }
         };
 
-        const decrementCartProduct = (cartId, quantity, stock) => {
+        const decrementCartProduct = (cartId, quantity) => {
                 const temp = quantity - 1;
 
                 if (temp >= 1) {
@@ -48,42 +69,53 @@ const Cart = () => {
         };
 
         useEffect(() => {
-                if (successMessage) {
-                        toast.success(successMessage);
+                const ok = translateApiMessage(successMessage, t);
+                if (ok) {
+                        toast.success(ok, { id: "cart-page-success-toast" });
                         dispatch(messageClear());
-                        dispatch(get_cart_products(userInfo.id));
+                        if (userInfo?.id) {
+                                dispatch(get_cart_products(userInfo.id));
+                        }
                 }
-                if (errorMessage) {
-                        toast.error(errorMessage);
+                const err = translateApiMessage(errorMessage, t);
+                if (err) {
+                        toast.error(err, { id: "cart-page-error-toast" });
                         dispatch(messageClear());
                 }
-        }, [successMessage, errorMessage]);
+        }, [successMessage, errorMessage, dispatch, userInfo?.id, t]);
+
+        const applyVoucher = async () => {
+                const code = voucherInput.trim();
+                if (!code) {
+                        toast.error("Enter a voucher code");
+                        return;
+                }
+                setVoucherBusy(true);
+                try {
+                        const response = await api.post("/cart/validate-voucher", {
+                                code,
+                                subtotal: itemsSubtotal,
+                        });
+                        const r = response.data?.data;
+                        if (!r?.ok) {
+                                toast.error(r?.message || "Invalid voucher");
+                                return;
+                        }
+                        setAppliedVoucher({ code: r.code, discount: r.discountAmount });
+                        toast.success(r.message || "Voucher applied");
+                } catch (err) {
+                        toast.error(err.response?.data?.message || "Could not validate voucher");
+                } finally {
+                        setVoucherBusy(false);
+                }
+        };
+
         return (
                 <div>
                         {/* Banner */}
-                        <section
-                                style={{ backgroundImage: `url(${URL}/images/banner/shop.png)` }}
-                                className={` h-[240px] bg-cover bg-no-repeat relative bg-left md-lg:mt-10`}
-                        >
-                                <div className="absolute left-0 top-0 w-full h-full bg-[#2422228a]">
-                                        <div className=" w-[80%] md-lg:w-[85%] lg:w-[90%] h-full mx-auto">
-                                                <div className="flex flex-col justify-center items-center gap-1 w-full h-full text-white">
-                                                        <h2 className="text-3xl font-bold">Cart Page</h2>
-                                                        <div className="flex justify-center items-center gap-2 text-2xl w-full lg:mt-2">
-                                                                <Link to="/">Home</Link>
-                                                                <span className="mt-1">
-                                                                        <IoIosArrowForward />
-                                                                </span>
-                                                                <span className="underline text-blue-300">Cart</span>
-                                                        </div>
-                                                </div>
-                                        </div>
-                                </div>
-                        </section>
-
-                        {/* Cart section */}
-                        <section className="bg-[#eeeeee]">
-                                <div className="w-[85%] md:w-[90%] mx-auto py-16">
+                        <section className="checkout-page bg-[#eeeeee]">
+                                <CheckoutSteps current={0} />
+                                <div className="shop-width pb-12">
                                         {cartProducts.length > 0 || outOfStockProducts.length > 0 ? (
                                                 <div className="flex flex-wrap">
                                                         {/* Left Order info */}
@@ -92,9 +124,8 @@ const Cart = () => {
                                                                         <div className="flex flex-col gap-3 gap-y-5">
                                                                                 {/* Stock product */}
                                                                                 <div className="bg-white p-4">
-                                                                                        <h2 className="text-lg text-green-500 font-semibold">
-                                                                                                Stock Product :{" "}
-                                                                                                {cartProducts.length}
+                                                                                        <h2 className="text-lg text-slate-800 font-semibold">
+                                                                                                Shopping cart ({buyProductItem})
                                                                                         </h2>
                                                                                 </div>
 
@@ -102,7 +133,10 @@ const Cart = () => {
                                                                                 {cartProducts.map((product, idx) => {
                                                                                         return (
                                                                                                 <div
-                                                                                                        key={idx}
+                                                                                                        key={
+                                                                                                                product?.sellerId ??
+                                                                                                                idx
+                                                                                                        }
                                                                                                         className="flex bg-white p-4 flex-col gap-2 gap-y-7"
                                                                                                 >
                                                                                                         {/* Shop Name */}
@@ -132,7 +166,7 @@ const Cart = () => {
                                                                                                                                         <div className="flex w-full gap-2 sm:w-7/12">
                                                                                                                                                 <div className="flex gap-2 items-center justify-start">
                                                                                                                                                         <img
-                                                                                                                                                                className="w-[80px] h-[80px]"
+                                                                                                                                                                className="w-[80px] h-[80px] object-contain"
                                                                                                                                                                 src={
                                                                                                                                                                         data
                                                                                                                                                                                 ?.productInfo
@@ -221,10 +255,7 @@ const Cart = () => {
                                                                                                                                                                         onClick={() =>
                                                                                                                                                                                 decrementCartProduct(
                                                                                                                                                                                         data._id,
-                                                                                                                                                                                        data.quantity,
-                                                                                                                                                                                        data
-                                                                                                                                                                                                .productInfo
-                                                                                                                                                                                                .stock
+                                                                                                                                                                                        data.quantity
                                                                                                                                                                                 )
                                                                                                                                                                         }
                                                                                                                                                                         className="px-3 cursor-pointer"
@@ -303,7 +334,7 @@ const Cart = () => {
                                                                                                                                         <div className="flex w-full gap-2 sm:w-7/12">
                                                                                                                                                 <div className="flex gap-2 items-center justify-start">
                                                                                                                                                         <img
-                                                                                                                                                                className="w-[80px] h-[80px]"
+                                                                                                                                                                className="w-[80px] h-[80px] object-contain"
                                                                                                                                                                 src={
                                                                                                                                                                         data
                                                                                                                                                                                 ?.products[0]
@@ -393,10 +424,7 @@ const Cart = () => {
                                                                                                                                                                         onClick={() =>
                                                                                                                                                                                 decrementCartProduct(
                                                                                                                                                                                         data._id,
-                                                                                                                                                                                        data.quantity,
-                                                                                                                                                                                        data
-                                                                                                                                                                                                .products[0]
-                                                                                                                                                                                                .stock
+                                                                                                                                                                                        data.quantity
                                                                                                                                                                                 )
                                                                                                                                                                         }
                                                                                                                                                                         className="px-3 cursor-pointer"
@@ -437,7 +465,7 @@ const Cart = () => {
                                                         </div>
 
                                                         {/* Right Order Summary */}
-                                                        <div className="w-full md-lg:w-[33%] mt-5">
+                                                        <div className="w-full md-lg:w-[33%] mt-5 md-lg:mt-0">
                                                                 <div className="pl-0 md-lg:pl-3 pt-5 md-lg:pt-0">
                                                                         {cartProducts.length > 0 && (
                                                                                 <div className="bg-white p-3 text-slate-600 flex flex-col gap-3">
@@ -447,8 +475,7 @@ const Cart = () => {
                                                                                         {/* Items */}
                                                                                         <div className="flex justify-between items-center">
                                                                                                 <span className="font-semibold">
-                                                                                                        {buyProductItem}{" "}
-                                                                                                        Items
+                                                                                                        {buyProductItem} {buyProductItem === 1 ? "item" : "items"}
                                                                                                 </span>
                                                                                                 <span className="">
                                                                                                         ${price}
@@ -466,17 +493,70 @@ const Cart = () => {
                                                                                         </div>
 
                                                                                         {/* Voucher Coupon */}
-                                                                                        <div className="flex gap-2">
-                                                                                                <input
-                                                                                                        type="text"
-                                                                                                        name=""
-                                                                                                        id=""
-                                                                                                        placeholder="Voucher Coupon"
-                                                                                                        className="w-full px-3 py-2 border border-slate-200 outline-none focus:border-green-500 rounded-sm"
-                                                                                                />
-                                                                                                <button className="px-5 py-[1px] bg-[#059473] text-white rounded-sm uppercase text-md font-bold">
-                                                                                                        Apply
-                                                                                                </button>
+                                                                                        <div className="flex flex-col gap-2">
+                                                                                                <div className="flex gap-2">
+                                                                                                        <input
+                                                                                                                type="text"
+                                                                                                                value={
+                                                                                                                        voucherInput
+                                                                                                                }
+                                                                                                                onChange={(
+                                                                                                                        e
+                                                                                                                ) =>
+                                                                                                                        setVoucherInput(
+                                                                                                                                e
+                                                                                                                                        .target
+                                                                                                                                        .value
+                                                                                                                        )
+                                                                                                                }
+                                                                                                                placeholder="Voucher code (try WELCOME10)"
+                                                                                                                className="w-full px-3 py-2 border border-slate-200 outline-none focus:border-green-500 rounded-sm"
+                                                                                                                disabled={
+                                                                                                                        voucherBusy
+                                                                                                                }
+                                                                                                        />
+                                                                                                        <button
+                                                                                                                type="button"
+                                                                                                                onClick={
+                                                                                                                        applyVoucher
+                                                                                                                }
+                                                                                                                disabled={
+                                                                                                                        voucherBusy
+                                                                                                                }
+                                                                                                                className="px-5 py-[1px] bg-[#059473] text-white rounded-sm uppercase text-md font-bold disabled:opacity-60"
+                                                                                                        >
+                                                                                                                Apply
+                                                                                                        </button>
+                                                                                                </div>
+                                                                                                {appliedVoucher && (
+                                                                                                        <div className="flex justify-between items-center text-sm text-green-700">
+                                                                                                                <span>
+                                                                                                                        {
+                                                                                                                                appliedVoucher.code
+                                                                                                                        }
+                                                                                                                </span>
+                                                                                                                <span>
+                                                                                                                        -$
+                                                                                                                        {
+                                                                                                                                appliedVoucher.discount
+                                                                                                                        }
+                                                                                                                </span>
+                                                                                                                <button
+                                                                                                                        type="button"
+                                                                                                                        className="text-slate-500 underline"
+                                                                                                                        onClick={() => {
+                                                                                                                                setAppliedVoucher(
+                                                                                                                                        null
+                                                                                                                                );
+                                                                                                                                setVoucherInput(
+                                                                                                                                        ""
+                                                                                                                                );
+                                                                                                                        }}
+                                                                                                                >
+                                                                                                                        Remove
+                                                                                                                </button>
+                                                                                                        </div>
+                                                                                                )}
                                                                                         </div>
 
                                                                                         {/* Total */}
@@ -487,8 +567,7 @@ const Cart = () => {
                                                                                                 <span className="font-bold text-xl text-[#059473]">
                                                                                                         {" "}
                                                                                                         $
-                                                                                                        {price +
-                                                                                                                shippingFee}
+                                                                                                        {orderGrandTotal}
                                                                                                 </span>
                                                                                         </div>
 
@@ -503,14 +582,18 @@ const Cart = () => {
                                                                                                                                 shippingFee:
                                                                                                                                         shippingFee,
                                                                                                                                 items: buyProductItem,
+                                                                                                                                voucherCode:
+                                                                                                                                        appliedVoucher?.code ||
+                                                                                                                                        "",
+                                                                                                                                voucherDiscount:
+                                                                                                                                        voucherDiscount,
                                                                                                                         },
                                                                                                                 }
                                                                                                         )
                                                                                                 }
-                                                                                                className="cursor-pointer px-5 py-[8px] rounded-sm hover:shadow-red-500/50 hover:shadow-md font-semibold bg-red-500 text-md text-white uppercase"
+                                                                                                className="cursor-pointer px-5 py-[8px] rounded-sm checkout-action font-semibold text-md text-white"
                                                                                         >
-                                                                                                Process to Checkout ({" "}
-                                                                                                {buyProductItem} items)
+                                                                                                Proceed to checkout ({buyProductItem})
                                                                                         </button>
                                                                                 </div>
                                                                         )}

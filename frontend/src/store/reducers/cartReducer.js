@@ -135,6 +135,8 @@ const cartReducer = createSlice({
                 errorMessage: "",
                 successMessage: "",
                 buyProductItem: 0,
+                /** Bumped when add-to-cart succeeds so product pages can refetch stock */
+                stockRefreshNonce: 0,
         },
         reducers: {
                 messageClear(state) {
@@ -155,9 +157,13 @@ const cartReducer = createSlice({
                 });
                 builder.addCase(add_to_cart.fulfilled, (state, action) => {
                         state.loader = false;
-                        state.cartProducts.push(action.payload.data);
-                        state.cartProductsTotal = state.cartProductsTotal + 1;
+                        const addedQuantity = Number(
+                                action.payload?.data?.addedQuantity ?? action.payload?.data?.quantity ?? 1
+                        );
+                        state.cartProductsTotal =
+                                Number(state.cartProductsTotal || 0) + addedQuantity;
                         state.successMessage = action.payload.message;
+                        state.stockRefreshNonce += 1;
                 });
                 builder.addCase(add_to_cart.rejected, (state, action) => {
                         state.loader = false;
@@ -179,7 +185,6 @@ const cartReducer = createSlice({
                         state.shippingFee = action.payload.data.shippingFee;
                         state.outOfStockProducts = action.payload.data.outOfStockProducts;
                         state.buyProductItem = action.payload.data.buyProductItem;
-                        state.successMessage = action.payload.message;
                 });
                 builder.addCase(get_cart_products.rejected, (state, action) => {
                         state.loader = false;
@@ -220,7 +225,7 @@ const cartReducer = createSlice({
                 });
                 builder.addCase(quantity_decrement.fulfilled, (state, action) => {
                         state.loader = false;
-                        state.cartProductsTotal = state.cartProductsTotal + 1;
+                        state.cartProductsTotal = Number(state.cartProductsTotal || 0) - 1;
                         state.successMessage = action.payload.message;
                 });
                 builder.addCase(quantity_decrement.rejected, (state, action) => {

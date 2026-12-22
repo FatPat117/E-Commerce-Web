@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AiFillStar } from "react-icons/ai";
 import { BsFillGridFill } from "react-icons/bs";
 import { CiStar } from "react-icons/ci";
@@ -7,14 +7,14 @@ import { IoIosArrowForward } from "react-icons/io";
 import { Range } from "react-range";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useSearchParams } from "react-router-dom";
+import EmptyProductResults from "../components/EmptyProductResults";
 import Pagination from "../components/Pagination";
 import Products from "../components/products/Products";
 import ShopProduct from "../components/products/ShopProduct";
 import { get_category, price_range_product, query_products } from "../store/reducers/homeReducer";
-import { URL } from "../utils/utils";
 const CategoryShop = () => {
         const dispatch = useDispatch();
-        const [searchParams, setSearchParams] = useSearchParams();
+        const [searchParams] = useSearchParams();
         const category = searchParams.get("category");
 
         const { latestProduct, priceRange, totalProducts, perPage, products } = useSelector((state) => state.home);
@@ -23,7 +23,7 @@ const CategoryShop = () => {
                 dispatch(price_range_product());
         }, []);
 
-        const [filter, setFilter] = useState(true);
+        const [filter, setFilter] = useState(false);
         const [state, setState] = useState({
                 values: [priceRange.low, priceRange.high],
         });
@@ -32,6 +32,8 @@ const CategoryShop = () => {
         const [sortBy, setSortBy] = useState("");
         const [style, setStyle] = useState("grid");
         const [currentPage, setCurrentPage] = useState(1);
+        const [querySettled, setQuerySettled] = useState(false);
+        const queryIgnoreRef = useRef(false);
 
         useEffect(() => {
                 setState({
@@ -40,6 +42,8 @@ const CategoryShop = () => {
         }, [priceRange.low, priceRange.high]);
 
         useEffect(() => {
+                queryIgnoreRef.current = false;
+                setQuerySettled(false);
                 dispatch(
                         query_products({
                                 category: category,
@@ -49,40 +53,29 @@ const CategoryShop = () => {
                                 high: state.values[1],
                                 currentPage,
                         })
-                );
+                ).finally(() => {
+                        if (!queryIgnoreRef.current) {
+                                setQuerySettled(true);
+                        }
+                });
+                return () => {
+                        queryIgnoreRef.current = true;
+                };
         }, [category, rating, sortBy, state.values, currentPage, dispatch]);
         return (
                 <div>
                         {/* Banner */}
-                        <section
-                                style={{ backgroundImage: `url(${URL}/images/banner/shop.png)` }}
-                                className={` h-[240px] bg-cover bg-no-repeat relative bg-left md-lg:mt-10`}
-                        >
-                                <div className="absolute left-0 top-0 w-full h-full bg-[#2422228a]">
-                                        <div className=" w-[80%] md-lg:w-[85%] lg:w-[90%] h-full mx-auto">
-                                                <div className="flex flex-col justify-center items-center gap-1 w-full h-full text-white">
-                                                        <h2 className="text-3xl font-bold">Category Page</h2>
-                                                        <div className="flex justify-center items-center gap-2 text-2xl w-full lg:mt-2">
-                                                                <Link to="/">Home</Link>
-                                                                <span className="mt-1">
-                                                                        <IoIosArrowForward />
-                                                                </span>
-                                                                <span className="underline text-blue-300">
-                                                                        Category
-                                                                </span>
-                                                        </div>
-                                                </div>
-                                        </div>
-                                </div>
-                        </section>
-
-                        <section className="py-16">
-                                <div className="w-[80%] md-lg:w-[85%] lg:w-[90%] h-full mx-auto">
+                        <div className="shop-width catalog-title">
+                                <Link to="/">Home</Link><IoIosArrowForward /><h1>{category || "Shop"}</h1>
+                        </div>
+                        <section className="catalog-page">
+                                <div className="shop-width">
                                         {/* Filter Product Show in Mobile*/}
                                         <div className={`md:hidden block ${filter ? "mb-6" : "mb-0"}`}>
                                                 <button
                                                         onClick={() => setFilter(!filter)}
-                                                        className="text-center w-full py-2 px-3 bg-indigo-500 text-white"
+                                                        aria-expanded={filter}
+                                                        className="text-center w-full py-3 px-3 rounded-xl bg-[var(--leaf)] text-white font-semibold"
                                                 >
                                                         Filter Product
                                                 </button>
@@ -92,7 +85,7 @@ const CategoryShop = () => {
                                         <div className="w-full flex flex-wrap">
                                                 {/* Category search */}
                                                 <div
-                                                        className={`w-full md:w-4/12 md-lg:w-3/12 pr-8 ${
+                                                        className={`w-full md:w-4/12 md-lg:w-3/12 md:pr-8 ${
                                                                 filter
                                                                         ? " h-auto overflow-auto mb-0"
                                                                         : " h-0 overflow-hidden mb-6 md:h-auto md:overflow-auto md:mb-0"
@@ -140,151 +133,57 @@ const CategoryShop = () => {
                                                                         Rating
                                                                 </h2>
                                                                 <div className="flex flex-col gap-3">
-                                                                        {/* 5 star*/}
-                                                                        <div
-                                                                                onClick={() => {
-                                                                                        setRating(5);
-                                                                                }}
-                                                                                className="text-orange-500 flex justify-start items-center gap-2 text-xl cursor-pointer"
-                                                                        >
-                                                                                <span>
-                                                                                        <AiFillStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <AiFillStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <AiFillStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <AiFillStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <AiFillStar />
-                                                                                </span>
-                                                                        </div>
-
-                                                                        {/* 4 star*/}
-                                                                        <div
-                                                                                onClick={() => {
-                                                                                        setRating(4);
-                                                                                }}
-                                                                                className="text-orange-500 flex justify-start items-center gap-2 text-xl cursor-pointer"
-                                                                        >
-                                                                                <span>
-                                                                                        <AiFillStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <AiFillStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <AiFillStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <AiFillStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <CiStar />
-                                                                                </span>
-                                                                        </div>
-
-                                                                        {/* 3 star */}
-                                                                        <div
-                                                                                onClick={() => {
-                                                                                        setRating(3);
-                                                                                }}
-                                                                                className="text-orange-500 flex justify-start items-center gap-2 text-xl cursor-pointer"
-                                                                        >
-                                                                                <span>
-                                                                                        <AiFillStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <AiFillStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <AiFillStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <CiStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <CiStar />
-                                                                                </span>
-                                                                        </div>
-
-                                                                        {/* 2 star */}
-                                                                        <div
-                                                                                onClick={() => {
-                                                                                        setRating(2);
-                                                                                }}
-                                                                                className="text-orange-500 flex justify-start items-center gap-2 text-xl cursor-pointer"
-                                                                        >
-                                                                                <span>
-                                                                                        <AiFillStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <AiFillStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <CiStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <CiStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <CiStar />
-                                                                                </span>
-                                                                        </div>
-
-                                                                        {/* 1 star */}
-                                                                        <div
-                                                                                onClick={() => {
-                                                                                        setRating(1);
-                                                                                }}
-                                                                                className="text-orange-500 flex justify-start items-center gap-2 text-xl cursor-pointer"
-                                                                        >
-                                                                                <span>
-                                                                                        <AiFillStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <CiStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <CiStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <CiStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <CiStar />
-                                                                                </span>
-                                                                        </div>
-
-                                                                        {/* 0 star */}
-                                                                        <div
-                                                                                onClick={() => {
-                                                                                        setRating(0);
-                                                                                }}
-                                                                                className="text-orange-500 flex justify-start items-center gap-2 text-xl cursor-pointer"
-                                                                        >
-                                                                                <span>
-                                                                                        <CiStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <CiStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <CiStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <CiStar />
-                                                                                </span>
-                                                                                <span>
-                                                                                        <CiStar />
-                                                                                </span>
-                                                                        </div>
+                                                                        {[5, 4, 3, 2, 1].map((star) => (
+                                                                                <label
+                                                                                        key={star}
+                                                                                        htmlFor={`category-rating-${star}`}
+                                                                                        className={`flex justify-start items-center gap-2 text-xl cursor-pointer ${
+                                                                                                Number(rating) === star
+                                                                                                        ? "text-orange-500"
+                                                                                                        : "text-slate-400"
+                                                                                        }`}
+                                                                                >
+                                                                                        <input
+                                                                                                id={`category-rating-${star}`}
+                                                                                                type="radio"
+                                                                                                name="category-rating-filter"
+                                                                                                className="cursor-pointer"
+                                                                                                checked={
+                                                                                                        Number(rating) ===
+                                                                                                        star
+                                                                                                }
+                                                                                                onChange={() =>
+                                                                                                        setRating(
+                                                                                                                String(
+                                                                                                                        star
+                                                                                                                )
+                                                                                                        )
+                                                                                                }
+                                                                                        />
+                                                                                        <div className="flex justify-start items-center gap-1">
+                                                                                                {[...Array(5)].map(
+                                                                                                        (_, index) =>
+                                                                                                                index <
+                                                                                                                star ? (
+                                                                                                                        <AiFillStar
+                                                                                                                                key={
+                                                                                                                                        index
+                                                                                                                                }
+                                                                                                                        />
+                                                                                                                ) : (
+                                                                                                                        <CiStar
+                                                                                                                                key={
+                                                                                                                                        index
+                                                                                                                                }
+                                                                                                                        />
+                                                                                                                )
+                                                                                                )}
+                                                                                        </div>
+                                                                                </label>
+                                                                        ))}
 
                                                                         <button
+                                                                                type="button"
                                                                                 onClick={() => {
                                                                                         setRating("");
                                                                                         setSortBy("");
@@ -315,16 +214,16 @@ const CategoryShop = () => {
                                                 <div className="w-full md:w-8/12 md-lg:w-9/12 ">
                                                         <div className="pl-0 md:pl-8 ">
                                                                 {/* Top */}
-                                                                <div className="py-4 bg-white mb-10 px-3 rounded-md flex justify-between items-start border-[1px] border-slate-300">
+                                                                <div className="catalog-toolbar">
                                                                         <h2 className="text-lg font-medium text-slate-600">
-                                                                                {totalProducts} Products
+                                                                                {totalProducts} {totalProducts === 1 ? "product" : "products"}
                                                                         </h2>
                                                                         <div className="flex justify-center items-center gap-3">
                                                                                 <select
                                                                                         className="p-1 border outline-none text-lg text-slate-600 font-semibold"
                                                                                         name=""
                                                                                         id=""
-                                                                                        value={sortBy}
+                                                                                        aria-label="Sort products" value={sortBy}
                                                                                         onChange={(e) =>
                                                                                                 setSortBy(
                                                                                                         e.target.value
@@ -373,25 +272,39 @@ const CategoryShop = () => {
 
                                                                 {/* Product show  */}
                                                                 <div className="pb-8">
-                                                                        <ShopProduct
-                                                                                style={style}
-                                                                                products={products}
-                                                                        />
+                                                                        {!querySettled ? (
+                                                                                <div className="py-16 text-center text-slate-500">
+                                                                                        Loading products…
+                                                                                </div>
+                                                                        ) : totalProducts === 0 ? (
+                                                                                <EmptyProductResults
+                                                                                        category={category}
+                                                                                />
+                                                                        ) : (
+                                                                                <ShopProduct
+                                                                                        style={style}
+                                                                                        products={products}
+                                                                                />
+                                                                        )}
                                                                 </div>
 
                                                                 {/* Pagination */}
                                                                 <div>
-                                                                        {totalProducts > perPage && (
-                                                                                <Pagination
-                                                                                        pageNumber={currentPage}
-                                                                                        setPageNumber={setCurrentPage}
-                                                                                        totalItem={totalProducts}
-                                                                                        perPage={perPage}
-                                                                                        showPage={Math.ceil(
-                                                                                                totalProducts / perPage
-                                                                                        )}
-                                                                                />
-                                                                        )}
+                                                                        {querySettled &&
+                                                                                totalProducts > perPage && (
+                                                                                        <Pagination
+                                                                                                pageNumber={currentPage}
+                                                                                                setPageNumber={
+                                                                                                        setCurrentPage
+                                                                                                }
+                                                                                                totalItem={totalProducts}
+                                                                                                perPage={perPage}
+                                                                                                showPage={Math.ceil(
+                                                                                                        totalProducts /
+                                                                                                                perPage
+                                                                                                )}
+                                                                                        />
+                                                                                )}
                                                                 </div>
                                                         </div>
                                                 </div>

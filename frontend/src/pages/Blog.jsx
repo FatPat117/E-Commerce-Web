@@ -1,41 +1,28 @@
-import React from "react";
-import { IoIosArrowForward } from "react-icons/io";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { URL } from "../utils/utils";
-const Blog = () => {
+import { FiArrowUpRight } from "react-icons/fi";
+
+const stories = [
+        ["Audio", "audio"],
+        ["Footwear", "footwear"],
+        ["Watches", "watches"],
+];
+
+export default function Blog() {
+        const { t } = useTranslation();
         return (
-                <div>
-                        {/* Banner */}
-                        <section
-                                style={{ backgroundImage: `url(${URL}/images/banner/shop.png)` }}
-                                className={` h-[240px] bg-cover bg-no-repeat relative bg-left md-lg:mt-10`}
-                        >
-                                <div className="absolute left-0 top-0 w-full h-full bg-[#2422228a]">
-                                        <div className=" w-[80%] md-lg:w-[85%] lg:w-[90%] h-full mx-auto">
-                                                <div className="flex flex-col justify-center items-center gap-1 w-full h-full text-white">
-                                                        <h2 className="text-3xl font-bold">Blog Page</h2>
-                                                        <div className="flex justify-center items-center gap-2 text-2xl w-full lg:mt-2">
-                                                                <Link to="/">Home</Link>
-                                                                <span className="mt-1">
-                                                                        <IoIosArrowForward />
-                                                                </span>
-                                                                <span className="underline text-blue-300">Blog</span>
-                                                        </div>
-                                                </div>
-                                        </div>
-                                </div>
-                        </section>
-
-                        <section className="py-16">
-                                <div className="w-[80%] md-lg:w-[85%] lg:w-[90%] h-full mx-auto flex justify-center items-center gap-2 text-5xl font-bold">
-                                        The Page is Not Working Yet . Return Back To
-                                        <Link to="/" className="text-blue-500">
-                                                Home Page
-                                        </Link>
-                                </div>
-                        </section>
-                </div>
+                <section className="shop-width journal">
+                        <h1>{t("guide.title")}</h1>
+                        <div>
+                                {stories.map(([category, key]) => (
+                                        <article key={key}>
+                                                <img src={"/images/collections/" + key + ".jpg"} alt="" />
+                                                <h2>{t("guide." + key)}</h2>
+                                                <p>{t("guide." + key + "Tip")}</p>
+                                                <Link to={"/products?category=" + category}>{t("store.shopNow")} <FiArrowUpRight /></Link>
+                                        </article>
+                                ))}
+                        </div>
+                </section>
         );
-};
-
-export default Blog;
+}

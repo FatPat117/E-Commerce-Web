@@ -1,0 +1,40 @@
+{
+        "common": {
+                "loading": "లోడ్ అవుతోంది..."
+        },
+        "header": {
+                "login": "లాగిన్",
+                "support24": "24/7 మద్దతు"
+        },
+        "nav": {
+                "home": "హోమ్",
+                "shop": "షాప్",
+                "blog": "బ్లాగ్",
+                "aboutUs": "మా గురించి",
+                "contactUs": "సంప్రదించండి"
+        },
+        "search": {
+                "allCategory": "అన్ని వర్గాలు",
+                "selectCategory": "వర్గం ఎంచుకోండి",
+                "placeholder": "వెతకండి...",
+                "button": "వెతకండి"
+        },
+        "footer": {
+                "address": "చిరునామా: 1234 Main Street, Cajun",
+                "phone": "ఫోన్: +123456789",
+                "email": "ఇమెయిల్: support@gmail.com",
+                "usefulLink": "ఉపయోగకర లింక్‌లు",
+                "aboutUs": "మా గురించి",
+                "aboutOurShop": "మా దుకాణం గురించి",
+                "deliveryInfo": "డెలివరీ సమాచారం",
+                "privacyPolicy": "గోప్యతా విధానం",
+                "blogs": "బ్లాగ్",
+                "ourService": "మా సేవ",
+                "companyProfile": "కంపెనీ ప్రొఫైల్",
+                "joinOurShop": "మా దుకాణంలో చేరండి",
+                "newsletterHint": "తాజా ఉత్పత్తులు మరియు ఆఫర్‌ల గురించి ఇమెయిల్ నవీకరణలు పొందండి",
+                "emailPlaceholder": "మీ ఇమెయిల్ నమోదు చేయండి",
+                "subscribe": "సభ్యత్వం పొందండి",
+                "copyright": "కాపీరైట్ ©2025: అన్ని హక్కులు కాయుకోబడ్డాయి"
+        }
+}

@@ -1,12 +1,19 @@
-import { useEffect } from "react";
+import ProductCard from "./ProductCard";
+import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import { FaEye, FaRegHeart } from "react-icons/fa";
-import { RiShoppingCartLine } from "react-icons/ri";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { add_to_cart, add_to_wishlist, messageClear } from "../../store/reducers/cartReducer";
-import Rating from "../Rating";
-const FeatureProducts = ({ products }) => {
+import { translateApiMessage } from "../../utils/translateApiMessage";
+const FeatureProducts = ({ products, latest, top, deals }) => {
+        const [selection, setSelection] = useState("featured");
+        const candidates = [...(products || []).slice(0, 4), ...(top || []).flat().slice(0, 4),
+                ...(deals || []).flat().slice(0, 4), ...(products || [])];
+        const featured = [...new Map(candidates.map(product => [product._id, product])).values()].slice(0, 12);
+        const groups = { featured, latest, top, deals };
+        const visible = groups[selection]?.flat() || [];
+        const { t } = useTranslation();
         const { userInfo } = useSelector((state) => state.auth);
         const { successMessage, errorMessage } = useSelector((state) => state.cart);
         const dispatch = useDispatch();
@@ -27,102 +34,85 @@ const FeatureProducts = ({ products }) => {
         };
 
         useEffect(() => {
-                if (successMessage) {
-                        toast.success(successMessage);
+                const ok = translateApiMessage(successMessage, t);
+                if (ok) {
+                        toast.success(ok, { id: "cart-success-toast" });
                         dispatch(messageClear());
                 }
-                if (errorMessage) {
-                        toast.error(errorMessage);
+                const err = translateApiMessage(errorMessage, t);
+                if (err) {
+                        toast.error(err, { id: "cart-error-toast" });
                         dispatch(messageClear());
                 }
-        }, [successMessage, errorMessage]);
+        }, [successMessage, errorMessage, dispatch, t]);
 
         const addToWishList = (product) => {
-                dispatch(
-                        add_to_wishlist({
-                                userId: userInfo.id,
-                                productId: product._id,
-                                name: product?.name,
-                                price: product?.price,
-                                image: product?.images[0],
-                                discount: product?.discount,
-                                rating: product?.rating,
-                                slug: product?.slug,
-                        })
-                );
+                if (userInfo) {
+                        dispatch(
+                                add_to_wishlist({
+                                        userId: userInfo.id,
+                                        productId: product._id,
+                                        name: product?.name,
+                                        price: product?.price,
+                                        image: product?.images[0],
+                                        discount: product?.discount,
+                                        rating: product?.rating,
+                                        slug: product?.slug,
+                                })
+                        );
+                } else {
+                        navigate("/login");
+                }
+        };
+
+        const buyNow = (product) => {
+                if (!userInfo) {
+                        navigate("/login");
+                        return;
+                }
+                const quantity = 1;
+                let unitPrice = 0;
+                if (product.discount) {
+                        unitPrice = product?.price - Math.floor((product?.price * product?.discount) / 100);
+                } else {
+                        unitPrice = product?.price;
+                }
+                const productsPayload = [
+                        {
+                                sellerId: product?.sellerId,
+                                shopName: product?.shopName,
+                                productId: product?._id,
+                                price: quantity * unitPrice,
+                                products: [{ quantity, productInfo: product }],
+                        },
+                ];
+                navigate("/shipping", {
+                        state: {
+                                products: productsPayload,
+                                price: unitPrice * quantity,
+                                shippingFee: 50,
+                                items: 1,
+                        },
+                });
         };
 
         return (
-                <div className="w-[85%] flex flex-wrap mx-auto">
-                        <div className="w-full">
-                                <div className="text-center flex justify-center items-center flex-col text-4xl text-slate-600 font-bold relative pb-[45px]">
-                                        <h2>Feature Products</h2>
-                                        <div className="w-[100px] h-[2px] bg-[#059473] mt-4"></div>
+                <section className="shop-width feature-shelf">
+                        <div className="shelf-heading">
+                                <h2>{t("store.picks")}</h2>
+                                <div className="edit-tabs">
+                                        {Object.keys(groups).map(key => (
+                                                <button key={key} aria-pressed={key === selection} onClick={() => setSelection(key)}>
+                                                        {t("store." + key)}
+                                                </button>
+                                        ))}
                                 </div>
+                                <Link to="/shops">{t("store.viewAll")} →</Link>
                         </div>
-
-                        <div className="w-full grid grid-cols-1 md:grid-cols-2  md-lg:grid-cols-4 gap-6 ">
-                                {products?.map((product, idx) => {
-                                        return (
-                                                <div
-                                                        key={idx}
-                                                        className="border group transition-all duration-500 hover:shadow-md hover:-mt-3"
-                                                >
-                                                        {/* Product  Image */}
-                                                        <div className="relative overflow-hidden">
-                                                                {/* Discount part */}
-                                                                {product?.discount && (
-                                                                        <div className="flex justify-center items-center absolute text-white w-[38px] h-[38px] rounded-full bg-red-500 font-semibold text-xs left-2 top-2">
-                                                                                {product?.discount}%
-                                                                        </div>
-                                                                )}
-                                                                <img
-                                                                        src={product?.images[0]}
-                                                                        alt="products"
-                                                                        className="w-full h-[300px] md-lg:w-full "
-                                                                />
-
-                                                                <ul className="flex transition-all duration-700 -bottom-10 justify-center items-center gap-2 absolute w-full group-hover:bottom-3">
-                                                                        <li
-                                                                                onClick={() => addToWishList(product)}
-                                                                                className="w-[38px] h-[38px] cursor-pointer bg-white flex justify-center items-center rounded-full hover:bg-[#059473] hover:text-white hover:rotate-[720deg] transition-all"
-                                                                        >
-                                                                                <FaRegHeart />
-                                                                        </li>
-                                                                        <Link
-                                                                                to={`/product/details/${product?.slug}`}
-                                                                                className="w-[38px] h-[38px] cursor-pointer bg-white flex justify-center items-center rounded-full hover:bg-[#059473] hover:text-white hover:rotate-[720deg] transition-all"
-                                                                        >
-                                                                                <FaEye />
-                                                                        </Link>
-                                                                        <li
-                                                                                onClick={() => addToCart(product?._id)}
-                                                                                className="w-[38px] h-[38px] cursor-pointer bg-white flex justify-center items-center rounded-full hover:bg-[#059473] hover:text-white hover:rotate-[720deg] transition-all"
-                                                                        >
-                                                                                <RiShoppingCartLine />
-                                                                        </li>
-                                                                </ul>
-                                                        </div>
-
-                                                        {/* Product Details*/}
-                                                        <div className="py-3 text-slate-600 px-2">
-                                                                <h2 className="font-bold text-lg">{product?.name}</h2>
-                                                                <div className="flex justify-start items-center gap-3">
-                                                                        <span className="text-md font-semibold">
-                                                                                {product?.price}
-                                                                        </span>
-                                                                        <div className="flex">
-                                                                                <Rating
-                                                                                        ratings={product?.rating}
-                                                                                ></Rating>
-                                                                        </div>
-                                                                </div>
-                                                        </div>
-                                                </div>
-                                        );
-                                })}
+                        <div className="product-grid">
+                                {visible.map(product => <ProductCard key={product._id} product={product} addToCart={addToCart} addToWishList={addToWishList} buyNow={buyNow} />)}
                         </div>
-                </div>
+                </section>
         );
 };
 

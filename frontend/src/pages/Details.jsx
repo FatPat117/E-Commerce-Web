@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "react-multi-carousel/lib/styles.css";
 import { useParams } from "react-router-dom";
 // import Swiper and modules styles
 import { toast } from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { FaFacebookF, FaGithub, FaHeart, FaInstagram, FaLinkedin } from "react-icons/fa";
 import { IoIosArrowForward } from "react-icons/io";
-import Carousel from "react-multi-carousel";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import "swiper/css";
@@ -17,54 +17,37 @@ import Rating from "../components/Rating";
 import Reviews from "../components/Reviews";
 import { add_to_cart, add_to_wishlist, messageClear } from "../store/reducers/cartReducer";
 import { product_details } from "../store/reducers/homeReducer";
-import { URL } from "../utils/utils";
+import { translateApiMessage } from "../utils/translateApiMessage";
 const Details = () => {
         const { slug } = useParams();
+        const { t } = useTranslation();
         const dispatch = useDispatch();
         const { product, relatedProducts, moreProducts } = useSelector((state) => state.home);
-        const { successMessage, errorMessage } = useSelector((state) => state.cart);
+        const { successMessage, errorMessage, stockRefreshNonce } = useSelector((state) => state.cart);
         const { userInfo } = useSelector((state) => state.auth);
         const navigate = useNavigate();
         useEffect(() => {
+                window.scrollTo(0, 0);
+                setImage("");
+                setQuantity(1);
                 dispatch(product_details(slug));
-        }, [slug]);
+        }, [slug, dispatch]);
 
         const [image, setImage] = useState("");
         const [quantity, setQuantity] = useState(1);
 
         const [state, setState] = useState("reviews");
-        const responsive = {
-                superLargeDesktop: {
-                        breakpoint: { max: 4000, min: 3000 },
-                        items: 6,
-                },
-                desktop: {
-                        breakpoint: { max: 3000, min: 1024 },
-                        items: 5,
-                },
-                tablet: {
-                        breakpoint: { max: 1024, min: 464 },
-                        items: 4,
-                },
-                mdTablet: {
-                        breakpoint: { max: 991, min: 464 },
-                        items: 4,
-                },
-                mobile: {
-                        breakpoint: { max: 464, min: 0 },
-                        items: 2,
-                },
-        };
+        const stockNonceSeen = useRef(null);
         const increment = () => {
                 if (quantity >= product?.stock) {
-                        toast.error("Out of stock");
+                        toast.error(t("product.outOfStock"));
                 } else {
                         setQuantity(quantity + 1);
                 }
         };
         const decrement = () => {
                 if (quantity <= 1) {
-                        toast.error("Minimum quantity is 1");
+                        toast.error(t("product.minQuantity"));
                 } else {
                         setQuantity(quantity - 1);
                 }
@@ -75,7 +58,7 @@ const Details = () => {
                                 add_to_cart({
                                         userId: userInfo.id,
                                         productId: productId,
-                                        quantity: 1,
+                                        quantity,
                                 })
                         );
                 } else {
@@ -83,15 +66,29 @@ const Details = () => {
                 }
         };
         useEffect(() => {
-                if (successMessage) {
-                        toast.success(successMessage);
+                const ok = translateApiMessage(successMessage, t);
+                if (ok) {
+                        toast.success(ok, { id: "cart-success-toast" });
                         dispatch(messageClear());
                 }
-                if (errorMessage) {
-                        toast.error(errorMessage);
+                const err = translateApiMessage(errorMessage, t);
+                if (err) {
+                        toast.error(err, { id: "cart-error-toast" });
                         dispatch(messageClear());
                 }
-        }, [successMessage, errorMessage]);
+        }, [successMessage, errorMessage, dispatch, t]);
+
+        useEffect(() => {
+                if (stockNonceSeen.current === null) {
+                        stockNonceSeen.current = stockRefreshNonce;
+                        return;
+                }
+                if (stockRefreshNonce !== stockNonceSeen.current) {
+                        stockNonceSeen.current = stockRefreshNonce;
+                        dispatch(product_details(slug));
+                        setQuantity(1);
+                }
+        }, [stockRefreshNonce, slug, dispatch]);
 
         const addToWishList = (product) => {
                 if (userInfo) {
@@ -141,44 +138,21 @@ const Details = () => {
 
         return (
                 <div>
-                        {/* Banner */}
-                        <section
-                                style={{ backgroundImage: `url(${URL}/images/banner/shop.png)` }}
-                                className={` h-[240px] bg-cover bg-no-repeat relative bg-left md-lg:mt-10`}
-                        >
-                                <div className="absolute left-0 top-0 w-full h-full bg-[#2422228a]">
-                                        <div className=" w-[80%] md-lg:w-[85%] lg:w-[90%] h-full mx-auto">
-                                                <div className="flex flex-col justify-center items-center gap-1 w-full h-full text-white">
-                                                        <h2 className="text-3xl font-bold">Product Details</h2>
-                                                        <div className="flex justify-center items-center gap-2 text-2xl w-full lg:mt-2">
-                                                                <Link to="/">Home</Link>
-                                                                <span className="mt-1">
-                                                                        <IoIosArrowForward />
-                                                                </span>
-                                                                <span className="underline text-blue-300">
-                                                                        Product Details
-                                                                </span>
-                                                        </div>
-                                                </div>
-                                        </div>
-                                </div>
-                        </section>
-
                         {/* Breadcumbs */}
                         <section>
-                                <div className="bg-slate-100 py-5 mb-5">
-                                        <div className="w-[85%] md-lg:w-[90%] mx-auto h-full">
+                                <div className="shop-width py-6 mb-2">
+                                        <div className="w-full mx-auto h-full">
                                                 <div className="flex justify-start items-center text-md text-slate-600 w-full gap-x-2">
                                                         <Link to="/">Home</Link>
                                                         <span className="pt-[3px]">
                                                                 <IoIosArrowForward />
                                                         </span>
-                                                        <Link to="/">{product?.category}</Link>
+                                                        <Link to={"/products?category=" + encodeURIComponent(product?.category || "")}>{product?.category}</Link>
                                                         <span className="pt-[3px]">
                                                                 {" "}
                                                                 <IoIosArrowForward />
                                                         </span>
-                                                        <span className="underline text-blue-500">{product?.name}</span>
+                                                        <span className="truncate text-slate-500">{product?.name}</span>
                                                 </div>
                                         </div>
                                 </div>
@@ -187,80 +161,49 @@ const Details = () => {
                         {/* Product details */}
                         <section>
                                 <div className="w-[85%] md-lg:w-[90%] mx-auto h-full pb-10">
-                                        <div className="grid grid-cols-1 md-lg:grid-cols-2 gap-6 gap-x-10">
-                                                {/* Image and carousel */}
-                                                <div className="flex flex-col gap-y-5">
-                                                        {/* Image */}
-                                                        <div className="p-5 border border-slate-300 flex justify-center items-center">
-                                                                <div className="h-full w-full flex justify-center items-center">
-                                                                        <img
-                                                                                src={
-                                                                                        image ||
-                                                                                        product?.images?.[0] ||
-                                                                                        "/images/products/1.webp"
-                                                                                }
-                                                                                alt="product"
-                                                                                className="h-[450px] w-[50%]"
-                                                                        />
-                                                                </div>
-                                                        </div>
-                                                        <div className="w-full h-full border border-slate-300">
-                                                                <div className="py-3">
-                                                                        {product?.images && (
-                                                                                <Carousel
-                                                                                        autoPlay={true}
-                                                                                        infinite={true}
-                                                                                        arrows={true}
-                                                                                        responsive={responsive}
-                                                                                        transitionDuration={500}
-                                                                                >
-                                                                                        {product?.images.map(
-                                                                                                (data, idx) => {
-                                                                                                        return (
-                                                                                                                <div
-                                                                                                                        key={
-                                                                                                                                idx
-                                                                                                                        }
-                                                                                                                        onClick={() =>
-                                                                                                                                setImage(
-                                                                                                                                        data
-                                                                                                                                )
-                                                                                                                        }
-                                                                                                                >
-                                                                                                                        <img
-                                                                                                                                src={
-                                                                                                                                        data
-                                                                                                                                }
-                                                                                                                                alt="Product image"
-                                                                                                                                className="h-[120px] cursor-pointer"
-                                                                                                                        />
-                                                                                                                </div>
-                                                                                                        );
-                                                                                                }
-                                                                                        )}
-                                                                                </Carousel>
-                                                                        )}
-                                                                </div>
-                                                        </div>
+                                        <div className="product-focus grid grid-cols-1 md-lg:grid-cols-2 gap-6 gap-x-10">
+                                        <div className="gallery">
+                                                <div className="gallery-stage">
+                                                        <img src={image || product?.images?.[0]} alt={product?.name} />
                                                 </div>
+                                                {product?.images?.length > 1 && (
+                                                        <div className="gallery-strip">
+                                                                {product.images.map((src, index) => (
+                                                                        <button key={src} aria-label={product.name + " · " + (index + 1)}
+                                                                                aria-pressed={(image || product.images[0]) === src}
+                                                                                onClick={() => setImage(src)}>
+                                                                                <img src={src} alt="" />
+                                                                        </button>
+                                                                ))}
+                                                        </div>
+                                                )}
+                                        </div>
 
-                                                {/* Product Info */}
+                                        {/* Product Info */}
                                                 <div className="flex flex-col gap-5">
                                                         {/* Product Name */}
-                                                        <div className="text-3xl text-slate-600 font-bold">
+                                                        <div className="text-3xl sm:text-4xl text-[var(--ink)] tracking-tight font-bold">
                                                                 <h3>{product?.name}</h3>
                                                         </div>
 
                                                         {/* Rating */}
                                                         <div className="flex justify-start items-center gap-4">
                                                                 <div className="flex text-xl">
-                                                                        <Rating ratings={4.5} />
+                                                                        <Rating
+                                                                                ratings={Number(product?.rating) || 0}
+                                                                        />
                                                                 </div>
-                                                                <span className="text-green-500">(24 reviews)</span>
+                                                                <span className="text-green-500">
+                                                                        ({product?.reviewCount ?? 0}{" "}
+                                                                        {product?.reviewCount === 1
+                                                                                ? "review"
+                                                                                : "reviews"}
+                                                                        )
+                                                                </span>
                                                         </div>
 
                                                         {/* Price */}
-                                                        <div className="flex justify-start items-center text-2xl text-red-500 font-bold gap-3">
+                                                        <div className="flex justify-start items-center text-2xl text-[var(--ink)] font-bold gap-3 flex-wrap">
                                                                 <h2>Price: </h2>
                                                                 {product?.discount !== 0 ? (
                                                                         <>
@@ -290,12 +233,7 @@ const Details = () => {
                                                         {/* Description */}
                                                         <div className="text-slate-600 max-w-[700px]">
                                                                 <p>
-                                                                        {product?.description
-                                                                                ? `${product.description.substring(
-                                                                                          0,
-                                                                                          200
-                                                                                  )}...`
-                                                                                : "No description available"}
+                                                                        {product?.description || "No description available"}
                                                                 </p>
                                                                 <p className="text-slate-600 py-1 font-bold">
                                                                         Shop Name: {product?.shopName}
@@ -303,25 +241,15 @@ const Details = () => {
                                                         </div>
 
                                                         {/* Action */}
-                                                        <div className="flex gap-3 pb-10  border-slate-300 border-b">
+                                                        <div className="flex flex-wrap gap-3 pb-6  border-slate-300 border-b">
                                                                 {product?.stock ? (
                                                                         <>
-                                                                                <div className="flex bg-slate-200 h-[50px] justify-center items-center text-xl">
-                                                                                        <div
-                                                                                                onClick={decrement}
-                                                                                                className="flex justify-center items-center px-6 cursor-pointer"
-                                                                                        >
-                                                                                                -
-                                                                                        </div>
+                                                                                <div className="quantity-picker flex bg-slate-200 h-[50px] justify-center items-center text-xl">
+                                                                                        <button onClick={decrement} aria-label="Decrement quantity">-</button>
                                                                                         <div className="flex justify-center items-center px-6 ">
                                                                                                 {quantity}
                                                                                         </div>
-                                                                                        <div
-                                                                                                onClick={increment}
-                                                                                                className="flex justify-center items-center px-6 cursor-pointer"
-                                                                                        >
-                                                                                                +
-                                                                                        </div>
+                                                                                        <button onClick={increment} aria-label="Increment quantity">+</button>
                                                                                 </div>
                                                                                 <div>
                                                                                         <button
@@ -330,7 +258,7 @@ const Details = () => {
                                                                                                                 product?._id
                                                                                                         )
                                                                                                 }
-                                                                                                className="px-8 py-3 h-[50px] cursor-pointer hover:shadow-lg hover:shadow-green-500/40 bg-[#059473] text-white capitalize font-bold"
+                                                                                                className="px-8 py-3 h-[50px] cursor-pointer hover:shadow-lg  bg-[var(--ink)] text-white capitalize font-bold"
                                                                                         >
                                                                                                 Add to cart
                                                                                         </button>
@@ -342,7 +270,7 @@ const Details = () => {
                                                                                                                 product
                                                                                                         )
                                                                                                 }
-                                                                                                className="h-[50px] w-[50px] flex justify-center items-center cursor-pointer hover:shadow-lg hover:shadow-cyan-500/40 bg-cyan-500 text-white"
+                                                                                                className="h-[50px] w-[50px] flex justify-center items-center cursor-pointer hover:shadow-lg hover:shadow-cyan-500/40 rounded-xl bg-rose-50 text-rose-600"
                                                                                         >
                                                                                                 <FaHeart />
                                                                                         </div>
@@ -357,7 +285,7 @@ const Details = () => {
                                                                                                                 product
                                                                                                         )
                                                                                                 }
-                                                                                                className="h-[50px] w-[50px] flex justify-center items-center cursor-pointer hover:shadow-lg hover:shadow-cyan-500/40 bg-cyan-500 text-white"
+                                                                                                className="h-[50px] w-[50px] flex justify-center items-center cursor-pointer hover:shadow-lg hover:shadow-cyan-500/40 rounded-xl bg-rose-50 text-rose-600"
                                                                                         >
                                                                                                 <FaHeart />
                                                                                         </div>
@@ -387,11 +315,11 @@ const Details = () => {
                                                                                         : "Out of Stock"}
                                                                         </span>
 
-                                                                        <ul className="flex justify-start items-center gap-3">
+                                                                        <ul className="flex flex-wrap justify-start items-center gap-3">
                                                                                 <li>
                                                                                         <a
                                                                                                 href="#"
-                                                                                                className="w-[38px] h-[38px] rounded-full hover:bg-[#059473] hover:text-white flex justify-center items-center bg-indigo-500 text-white transition-all duration-400"
+                                                                                                className="w-[38px] h-[38px] rounded-full hover:bg-[var(--ink)] hover:text-white flex justify-center items-center bg-indigo-500 text-white transition-all duration-400"
                                                                                         >
                                                                                                 <FaFacebookF />
                                                                                         </a>
@@ -400,7 +328,7 @@ const Details = () => {
                                                                                 <li>
                                                                                         <a
                                                                                                 href="#"
-                                                                                                className="w-[38px] h-[38px] rounded-full hover:bg-[#059473] hover:text-white flex justify-center items-center bg-pink-300 text-white transition-all duration-400"
+                                                                                                className="w-[38px] h-[38px] rounded-full hover:bg-[var(--ink)] hover:text-white flex justify-center items-center bg-pink-300 text-white transition-all duration-400"
                                                                                         >
                                                                                                 <FaInstagram />
                                                                                         </a>
@@ -409,7 +337,7 @@ const Details = () => {
                                                                                 <li>
                                                                                         <a
                                                                                                 href="#"
-                                                                                                className="w-[38px] h-[38px] rounded-full hover:bg-[#059473] hover:text-white flex justify-center items-center bg-blue-600 text-white transition-all duration-400"
+                                                                                                className="w-[38px] h-[38px] rounded-full hover:bg-[var(--ink)] hover:text-white flex justify-center items-center bg-blue-600 text-white transition-all duration-400"
                                                                                         >
                                                                                                 <FaLinkedin />
                                                                                         </a>
@@ -418,7 +346,7 @@ const Details = () => {
                                                                                 <li>
                                                                                         <a
                                                                                                 href="#"
-                                                                                                className="w-[38px] h-[38px] rounded-full hover:bg-[#059473] hover:text-white flex justify-center items-center bg-black text-white transition-all duration-400"
+                                                                                                className="w-[38px] h-[38px] rounded-full hover:bg-[var(--ink)] hover:text-white flex justify-center items-center bg-black text-white transition-all duration-400"
                                                                                         >
                                                                                                 <FaGithub />
                                                                                         </a>
@@ -428,18 +356,18 @@ const Details = () => {
                                                         </div>
 
                                                         {/* Actions*/}
-                                                        <div className="flex justify-start items-center gap-3">
+                                                        <div className="flex flex-wrap justify-start items-center gap-3">
                                                                 {product?.stock ? (
                                                                         <button
                                                                                 onClick={buyNow}
-                                                                                className="px-8 py-3 h-[50px] cursor-pointer hover:shadow-lg hover:shadow-green-500/40 bg-[#059473] text-white capitalize font-bold"
+                                                                                className="px-8 py-3 h-[50px] cursor-pointer hover:shadow-lg  bg-[var(--ink)] text-white capitalize font-bold"
                                                                         >
                                                                                 Buy now
                                                                         </button>
                                                                 ) : null}
                                                                 <Link
                                                                         to={`/dashboard/chat/${product?.sellerId}`}
-                                                                        className="px-8 py-3 h-[50px] cursor-pointer hover:shadow-lg hover:shadow-red-500/40 bg-red-500 text-white capitalize font-bold"
+                                                                        className="px-8 py-3 h-[50px] cursor-pointer hover:shadow-lg  bg-slate-100 text-slate-800 capitalize font-bold"
                                                                 >
                                                                         Chat Seller
                                                                 </Link>
@@ -459,9 +387,9 @@ const Details = () => {
                                                                 {/* Button */}
                                                                 <div className="grid grid-cols-2 gap-y-2">
                                                                         <button
-                                                                                className={`py-2 md-lg:text-lg text-md hover:text-white px-5 hover:bg-[#059473] ${
+                                                                                className={`py-2 md-lg:text-lg text-md hover:text-white px-5 hover:bg-[var(--ink)] ${
                                                                                         state === "reviews"
-                                                                                                ? "bg-[#059473] text-white"
+                                                                                                ? "bg-[var(--ink)] text-white"
                                                                                                 : "bg-slate-200 text-slate-700"
                                                                                 } cursor-pointer rounded-sm`}
                                                                                 onClick={() => {
@@ -471,9 +399,9 @@ const Details = () => {
                                                                                 Reviews
                                                                         </button>
                                                                         <button
-                                                                                className={`py-2 md-lg:text-lg text-md hover:text-white px-5 hover:bg-[#059473] ${
+                                                                                className={`py-2 md-lg:text-lg text-md hover:text-white px-5 hover:bg-[var(--ink)] ${
                                                                                         state === "description"
-                                                                                                ? "bg-[#059473] text-white"
+                                                                                                ? "bg-[var(--ink)] text-white"
                                                                                                 : "bg-slate-200 text-slate-700"
                                                                                 } cursor-pointer rounded-sm`}
                                                                                 onClick={() => setState("description")}
@@ -529,6 +457,7 @@ const Details = () => {
                                                                                 return (
                                                                                         <Link
                                                                                                 key={idx}
+                                                                                                to={`/product/details/${data?.slug}`}
                                                                                                 className="block border border-slate-300 p-3"
                                                                                         >
                                                                                                 <div className="relative h-[270px]">
@@ -604,7 +533,10 @@ const Details = () => {
                                                 >
                                                         {relatedProducts?.map((data, idx) => (
                                                                 <SwiperSlide key={idx}>
-                                                                        <Link className="block">
+                                                                        <Link
+                                                                                to={`/product/details/${data?.slug}`}
+                                                                                className="block"
+                                                                        >
                                                                                 <div className="relative h-[270px]">
                                                                                         <div className="w-full h-full">
                                                                                                 <img

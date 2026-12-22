@@ -1,12 +1,17 @@
 import React, { useEffect, useState } from "react";
+import { useGoogleLogin } from "@react-oauth/google";
 import { toast } from "react-hot-toast";
+import { useTranslation } from "react-i18next";
+import { FcGoogle } from "react-icons/fc";
 import { MdVisibility, MdVisibilityOff } from "react-icons/md";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { FadeLoader } from "react-spinners";
-import { customer_register, messageClear } from "../store/reducers/authReducer";
+import { customer_google_auth, customer_register, messageClear } from "../store/reducers/authReducer";
+import { translateApiMessage } from "../utils/translateApiMessage";
 
 const Register = () => {
+        const { t } = useTranslation();
         const navigate = useNavigate();
         const dispatch = useDispatch();
         const { loader, errorMessage, successMessage, userInfo } = useSelector((state) => state.auth);
@@ -24,29 +29,41 @@ const Register = () => {
                 e.preventDefault();
                 dispatch(customer_register(state));
         };
+        const googleRegister = useGoogleLogin({
+                onSuccess: (tokenResponse) => {
+                        if (!tokenResponse?.access_token) {
+                                toast.error(t("api.auth.googleRegisterFailed"));
+                                return;
+                        }
+                        dispatch(customer_google_auth({ accessToken: tokenResponse.access_token }));
+                },
+                onError: () => toast.error(t("api.auth.googleRegisterFailed")),
+        });
         useEffect(() => {
-                if (successMessage) {
-                        toast.success(successMessage);
+                const ok = translateApiMessage(successMessage, t);
+                if (ok) {
+                        toast.success(ok);
                         dispatch(messageClear());
                 }
-                if (errorMessage) {
-                        toast.error(errorMessage);
+                const err = translateApiMessage(errorMessage, t);
+                if (err) {
+                        toast.error(err);
                         dispatch(messageClear());
                 }
                 if (userInfo) {
                         navigate("/");
                 }
-        }, [successMessage, errorMessage]);
+        }, [successMessage, errorMessage, dispatch, navigate, userInfo, t]);
 
         return (
-                <div className="bg-slate-200 mt-4">
+                <div className="bg-slate-50">
                         {loader && (
                                 <div className="flex justify-center items-center w-screen h-screen fixed top-0 left-0 bg-[#38303033] z-[9999]">
                                         <FadeLoader color="#059473" />
                                 </div>
                         )}
-                        <div className="w-full flex justify-center items-center p-10">
-                                <div className="grid grid-cols-1 md-lg:grid-cols-2 w-[60%] mx-auto bg-white rounded-sm">
+                        <div className="w-full flex justify-center items-center px-4 py-10">
+                                <div className="customer-auth grid grid-cols-1 md-lg:grid-cols-2 w-full max-w-5xl mx-auto bg-white rounded-3xl overflow-hidden shadow-sm">
                                         <div className="p-8">
                                                 <div className="">
                                                         <h2 className="text-center w-full text-2xl text-slate-600 font-bold">
@@ -123,7 +140,7 @@ const Register = () => {
 
                                                                 <button
                                                                         type="submit"
-                                                                        className="mt-5 px-8 py-2 w-full bg-[#059473] rounded-md shadow-md hover:shadow-green-500/50 transition-all duration-500 text-white cursor-pointer"
+                                                                        className="mt-5 px-8 py-2 w-full bg-[var(--ink)] rounded-md hover:bg-slate-700 transition-all duration-500 text-white cursor-pointer"
                                                                 >
                                                                         Register
                                                                 </button>
@@ -135,11 +152,20 @@ const Register = () => {
                                                                 <div className="h-[1px] bg-slate-300 w-[90%]"></div>
                                                         </div>
 
+                                                        <button
+                                                                type="button"
+                                                                onClick={() => googleRegister()}
+                                                                className="px-8 w-full py-2 border border-slate-300 bg-white shadow-sm hover:shadow-md text-slate-700 rounded-md cursor-pointer flex justify-center items-center gap-2 mb-3"
+                                                        >
+                                                                <FcGoogle className="text-xl" />
+                                                                <span>Continue with Google</span>
+                                                        </button>
+
                                                         {/* Login as Seller */}
                                                         <a
                                                                 href="https://dashboard-e-commerce-web-8e26.vercel.app/login"
                                                                 target="_blank"
-                                                                className="px-8 w-full py-2 bg-cyan-400 shadow-md hover:shadow-cyan-500/50 text-white rounded-md cursor-pointer flex justify-center items-center gap-2 mb-3 md-lg:mt-5 "
+                                                                className="px-8 w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-md cursor-pointer flex justify-center items-center gap-2 mb-3 md-lg:mt-5 "
                                                         >
                                                                 <span>Login As Seller</span>
                                                         </a>
@@ -150,7 +176,7 @@ const Register = () => {
                                                                         "https://dashboard-e-commerce-web-8e26.vercel.app/register"
                                                                 }
                                                                 target="_blank"
-                                                                className="px-8 w-full py-2 bg-indigo-500 shadow-md hover:shadow-indigo-500 text-white rounded-md cursor-pointer flex justify-center items-center gap-2 mb-3"
+                                                                className="px-8 w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-md cursor-pointer flex justify-center items-center gap-2 mb-3"
                                                         >
                                                                 <span>Register as Seller</span>
                                                         </a>
@@ -168,9 +194,9 @@ const Register = () => {
 
                                         <div className="hidden md-lg:block w-full h-full py-4 pr-4">
                                                 <img
-                                                        src="/images/login.jpg"
-                                                        alt="Login Images"
-                                                        className="w-full h-full object-cover"
+                                                        src="/images/collections/studio.jpg"
+                                                        alt=""
+                                                        className="w-full h-full object-cover object-[79%_center]"
                                                 />
                                         </div>
                                 </div>

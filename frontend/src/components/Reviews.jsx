@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { CiStar } from "react-icons/ci";
 import { FaStar } from "react-icons/fa";
 import RatingReact from "react-rating";
@@ -7,14 +8,16 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import Rating from "../components/Rating";
 import { customer_review, get_review, messageClear, product_details } from "../store/reducers/homeReducer";
+import { translateApiMessage } from "../utils/translateApiMessage";
 import Pagination from "./Pagination";
 import RatingTemp from "./RatingTemp";
 const Reviews = ({ product }) => {
+        const { t } = useTranslation();
         const { userInfo } = useSelector((state) => state.auth);
         const { errorMessage, successMessage, reviews, totalReview, ratingReview } = useSelector((state) => state.home);
         const dispatch = useDispatch();
         const [currentPage, setCurrentPage] = useState(1);
-        const [perPage, setPerPage] = useState(3);
+        const perPage = 3;
 
         const [rate, setRate] = useState(0);
         const [review, setReview] = useState("");
@@ -32,17 +35,19 @@ const Reviews = ({ product }) => {
 
         useEffect(() => {
                 if (successMessage) {
-                        toast.success(successMessage);
+                        const ok = translateApiMessage(successMessage, t);
+                        if (ok) toast.success(ok);
                         dispatch(get_review({ productId: product?._id, pageNumber: currentPage }));
                         dispatch(product_details(product?.slug));
                         setReview("");
                         setRate(0);
                         dispatch(messageClear());
                 } else if (errorMessage) {
-                        toast.error(errorMessage);
+                        const err = translateApiMessage(errorMessage, t);
+                        if (err) toast.error(err);
                         dispatch(messageClear());
                 }
-        }, [successMessage, errorMessage]);
+        }, [successMessage, errorMessage, t, dispatch, product?._id, product?.slug, currentPage]);
 
         useEffect(() => {
                 if (product && product._id) {

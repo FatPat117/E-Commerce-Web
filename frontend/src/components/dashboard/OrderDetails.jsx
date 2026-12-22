@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useParams } from "react-router-dom";
 import { get_order_details } from "../../store/reducers/orderReducer";
+import orderSocket from "../../utils/orderSocket";
 
 const OrderDetails = () => {
         const { orderId } = useParams();
@@ -10,6 +11,21 @@ const OrderDetails = () => {
         const { myOrder } = useSelector((state) => state.order);
         useEffect(() => {
                 dispatch(get_order_details(orderId));
+        }, [dispatch, orderId]);
+        useEffect(() => {
+                if (!userInfo?.id) return;
+                orderSocket.emit("add_user", userInfo.id, userInfo);
+        }, [userInfo]);
+
+        useEffect(() => {
+                const handleOrderStatusUpdated = ({ orderId: updatedOrderId }) => {
+                        if (updatedOrderId === orderId) {
+                                dispatch(get_order_details(orderId));
+                        }
+                };
+
+                orderSocket.on("order_status_updated", handleOrderStatusUpdated);
+                return () => orderSocket.off("order_status_updated", handleOrderStatusUpdated);
         }, [dispatch, orderId]);
         return (
                 <div className="bg-white p-4">

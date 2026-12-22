@@ -164,7 +164,6 @@ const homeReducer = createSlice({
                 builder.addCase(get_category.fulfilled, (state, action) => {
                         state.loader = false;
                         state.categories = action.payload.data;
-                        state.successMessage = action.payload.message;
                 });
 
                 builder.addCase(get_category.rejected, (state, action) => {
@@ -227,7 +226,6 @@ const homeReducer = createSlice({
                         state.product = action.payload.data.product;
                         state.relatedProducts = action.payload.data.relatedProduct;
                         state.moreProducts = action.payload.data.moreProducts;
-                        state.successMessage = action.payload.message;
                 });
                 builder.addCase(product_details.rejected, (state, action) => {
                         state.loader = false;

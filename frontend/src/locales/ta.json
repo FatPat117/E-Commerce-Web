@@ -1,0 +1,40 @@
+{
+        "common": {
+                "loading": "ஏற்றுகிறது..."
+        },
+        "header": {
+                "login": "உள்நுழை",
+                "support24": "24/7 ஆதரவு"
+        },
+        "nav": {
+                "home": "முகப்பு",
+                "shop": "கடை",
+                "blog": "வலைப்பதிவு",
+                "aboutUs": "எங்களைப் பற்றி",
+                "contactUs": "தொடர்பு"
+        },
+        "search": {
+                "allCategory": "அனைத்து வகைகள்",
+                "selectCategory": "வகையைத் தேர்ந்தெடுக்கவும்",
+                "placeholder": "தேடு...",
+                "button": "தேடு"
+        },
+        "footer": {
+                "address": "முகவரி: 1234 Main Street, Cajun",
+                "phone": "தொலைபேசி: +123456789",
+                "email": "மின்னஞ்சல்: support@gmail.com",
+                "usefulLink": "பயனுள்ள இணைப்புகள்",
+                "aboutUs": "எங்களைப் பற்றி",
+                "aboutOurShop": "எங்கள் கடை",
+                "deliveryInfo": "விநியோக தகவல்",
+                "privacyPolicy": "தனியுரிமைக் கொள்கை",
+                "blogs": "வலைப்பதிவு",
+                "ourService": "எங்கள் சேவை",
+                "companyProfile": "நிறுவன விவரம்",
+                "joinOurShop": "கடையில் சேரவும்",
+                "newsletterHint": "சமீபத்திய தயாரிப்புகள் மற்றும் சலுகைகள் குறித்த மின்னஞ்சல் புதுப்பிப்புகளைப் பெறுங்கள்",
+                "emailPlaceholder": "உங்கள் மின்னஞ்சலை உள்ளிடவும்",
+                "subscribe": "குழுசேர்",
+                "copyright": "பதிப்புரிமை ©2025: அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை"
+        }
+}

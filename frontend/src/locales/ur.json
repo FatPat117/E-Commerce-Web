@@ -1,0 +1,40 @@
+{
+        "common": {
+                "loading": "لوڈ ہو رہا ہے..."
+        },
+        "header": {
+                "login": "لاگ ان",
+                "support24": "24/7 معاونت"
+        },
+        "nav": {
+                "home": "ہوم",
+                "shop": "دکان",
+                "blog": "بلاگ",
+                "aboutUs": "ہمارے بارے میں",
+                "contactUs": "رابطہ"
+        },
+        "search": {
+                "allCategory": "تمام اقسام",
+                "selectCategory": "قسم منتخب کریں",
+                "placeholder": "تلاش کریں...",
+                "button": "تلاش"
+        },
+        "footer": {
+                "address": "پتہ: 1234 Main Street, Cajun",
+                "phone": "فون: +123456789",
+                "email": "ای میل: support@gmail.com",
+                "usefulLink": "مفید روابط",
+                "aboutUs": "ہمارے بارے میں",
+                "aboutOurShop": "ہماری دکان",
+                "deliveryInfo": "ترسیل کی معلومات",
+                "privacyPolicy": "رازداری کی پالیسی",
+                "blogs": "بلاگ",
+                "ourService": "ہماری خدمت",
+                "companyProfile": "کمپنی پروفائل",
+                "joinOurShop": "دکان میں شامل ہوں",
+                "newsletterHint": "تازہ ترین مصنوعات اور پیشکشوں کے ای میل اپ ڈیٹس حاصل کریں",
+                "emailPlaceholder": "اپنا ای میل درج کریں",
+                "subscribe": "سبسکرائب کریں",
+                "copyright": "کاپی رائٹ ©2025: تمام حقوق محفوظ ہیں"
+        }
+}

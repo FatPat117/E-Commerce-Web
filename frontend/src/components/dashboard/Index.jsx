@@ -3,14 +3,29 @@ import { RiShoppingCart2Fill } from "react-icons/ri";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { get_dashboard_index_data } from "../../store/reducers/dashboardReducer";
+import orderSocket from "../../utils/orderSocket";
 const Index = () => {
         const navigate = useNavigate();
         const dispatch = useDispatch();
         const { recentOrder, totalOrder, pendingOrder, cancelledOrder } = useSelector((state) => state.dashboard);
         const { userInfo } = useSelector((state) => state.auth);
         useEffect(() => {
-                dispatch(get_dashboard_index_data(userInfo.id));
-        }, [dispatch]);
+                if (userInfo?.id) {
+                        dispatch(get_dashboard_index_data(userInfo.id));
+                }
+        }, [dispatch, userInfo?.id]);
+
+        useEffect(() => {
+                if (!userInfo?.id) return;
+
+                orderSocket.emit("add_user", userInfo.id, userInfo);
+                const handleOrderStatusUpdated = () => {
+                        dispatch(get_dashboard_index_data(userInfo.id));
+                };
+
+                orderSocket.on("order_status_updated", handleOrderStatusUpdated);
+                return () => orderSocket.off("order_status_updated", handleOrderStatusUpdated);
+        }, [dispatch, userInfo]);
 
         const redirect = (order) => {
                 let items = 0;
@@ -135,15 +150,17 @@ const Index = () => {
                                                                                                 className="px-6 py-4 font-medium whitespace-nowrap"
                                                                                         >
                                                                                                 <Link
-                                                                                                        to={`/dashboard/order/detais/${data._id}`}
+                                                                                                        to={`/dashboard/order/${data._id}`}
                                                                                                 >
                                                                                                         <span className="bg-green-200 font-semibold text-md mr-2 px-3 py-[2px] rounded-md">
                                                                                                                 View
                                                                                                         </span>
                                                                                                 </Link>
 
-                                                                                                {data.paymentStatus !=
-                                                                                                        "paid" && (
+                                                                                                {data.paymentStatus !==
+                                                                                                        "paid" &&
+                                                                                                        data.paymentStatus !==
+                                                                                                                "cod" && (
                                                                                                         <span
                                                                                                                 onClick={() =>
                                                                                                                         redirect(

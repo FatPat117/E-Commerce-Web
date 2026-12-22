@@ -3,6 +3,7 @@ import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import ChangePassword from "./components/dashboard/ChangePassword";
 import Chat from "./components/dashboard/Chat";
 import Index from "./components/dashboard/Index";
+import Notifications from "./components/dashboard/Notifications";
 import OrderDetails from "./components/dashboard/OrderDetails";
 import Orders from "./components/dashboard/Orders";
 import Wishlist from "./components/dashboard/Wishlist";
@@ -112,6 +113,10 @@ const router = createBrowserRouter([
                                         {
                                                 path: "chat/:sellerId",
                                                 element: <Chat />,
+                                        },
+                                        {
+                                                path: "notifications",
+                                                element: <Notifications />,
                                         },
                                 ],
                         },

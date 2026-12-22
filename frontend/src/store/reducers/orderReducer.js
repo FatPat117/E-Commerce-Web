@@ -1,12 +1,22 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import api from "../../api/api";
+import { cartReset, get_cart_products } from "./cartReducer";
 
 // place order
 export const place_order = createAsyncThunk(
         "order/place_order",
         async (
-                { price, products, shippingFee, items, shippingInfo, userInfo, navigate },
-                { fulfillWithValue, rejectWithValue }
+                {
+                        price,
+                        products,
+                        shippingFee,
+                        items,
+                        shippingInfo,
+                        userInfo,
+                        navigate,
+                        voucherCode,
+                },
+                { dispatch, fulfillWithValue, rejectWithValue }
         ) => {
                 try {
                         const response = await api.post(
@@ -19,15 +29,20 @@ export const place_order = createAsyncThunk(
                                         shippingInfo,
                                         userInfo,
                                         navigate,
+                                        voucherCode: voucherCode || "",
                                 },
                                 { withCredentials: true }
                         );
-                        // console.log(response.data);
+                        dispatch(cartReset());
+                        if (userInfo?.id) {
+                                dispatch(get_cart_products(userInfo.id));
+                        }
+                        const payload = response.data?.data || {};
                         navigate("/payment", {
                                 state: {
-                                        price: price + shippingFee,
+                                        price: payload.totalPrice ?? price + shippingFee,
                                         items,
-                                        orderId: response.data.data.orderId,
+                                        orderId: payload.orderId,
                                 },
                         });
                         return fulfillWithValue(response.data);

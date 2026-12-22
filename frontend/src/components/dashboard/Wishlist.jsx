@@ -1,13 +1,24 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { FaEye, FaRegTrashAlt } from "react-icons/fa";
 import { RiShoppingCartLine } from "react-icons/ri";
 import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
-import { get_wishlist_products, messageClear, remove_wishlist_product } from "../../store/reducers/cartReducer";
+import { Link, useNavigate } from "react-router-dom";
+import {
+        add_to_cart,
+        get_cart_products,
+        get_wishlist_products,
+        messageClear,
+        remove_wishlist_product,
+} from "../../store/reducers/cartReducer";
+import { translateApiMessage } from "../../utils/translateApiMessage";
 import Rating from "../Rating";
 const Wishlist = () => {
         const dispatch = useDispatch();
+        const navigate = useNavigate();
+        const { t } = useTranslation();
+        const suppressCartReducerToasts = useRef(false);
         const { userInfo } = useSelector((state) => state.auth);
         const { wishlistProducts, successMessage, errorMessage } = useSelector((state) => state.cart);
         useEffect(() => {
@@ -18,16 +29,57 @@ const Wishlist = () => {
                 dispatch(remove_wishlist_product(wishlistId));
         };
 
+        const moveWishlistToCart = async (item) => {
+                if (!userInfo) {
+                        navigate("/login");
+                        return;
+                }
+                const productId = item.productId?._id ?? item.productId ?? item.product?._id;
+                if (!productId) {
+                        toast.error(t("wishlist.productNotFound"));
+                        return;
+                }
+                suppressCartReducerToasts.current = true;
+                try {
+                        await dispatch(
+                                add_to_cart({
+                                        userId: userInfo.id,
+                                        productId: String(productId),
+                                        quantity: 1,
+                                })
+                        ).unwrap();
+                        dispatch(messageClear());
+                        await dispatch(remove_wishlist_product(item._id)).unwrap();
+                        dispatch(messageClear());
+                        await dispatch(get_cart_products(userInfo.id)).unwrap();
+                        dispatch(messageClear());
+                        toast.success(t("wishlist.movedToCart"));
+                } catch (err) {
+                        toast.error(typeof err === "string" ? translateApiMessage(err, t) : t("wishlist.actionFailed"));
+                        dispatch(messageClear());
+                } finally {
+                        suppressCartReducerToasts.current = false;
+                }
+        };
+
         useEffect(() => {
-                if (successMessage) {
-                        toast.success(successMessage);
+                if (suppressCartReducerToasts.current) {
+                        if (successMessage || errorMessage) {
+                                dispatch(messageClear());
+                        }
+                        return;
+                }
+                const ok = translateApiMessage(successMessage, t);
+                if (ok) {
+                        toast.success(ok);
                         dispatch(messageClear());
                 }
-                if (errorMessage) {
-                        toast.error(errorMessage);
+                const err = translateApiMessage(errorMessage, t);
+                if (err) {
+                        toast.error(err);
                         dispatch(messageClear());
                 }
-        }, [successMessage, errorMessage]);
+        }, [successMessage, errorMessage, dispatch, t]);
         return (
                 <div className="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 md-lg:grid-cols-4 gap-6">
                         {wishlistProducts?.map((data, idx) => {
@@ -66,7 +118,7 @@ const Wishlist = () => {
                                                                         <FaEye />
                                                                 </Link>
                                                                 <li
-                                                                        // onClick={() => addToCart(product?._id)}
+                                                                        onClick={() => moveWishlistToCart(data)}
                                                                         className="w-[38px] h-[38px] cursor-pointer bg-white flex justify-center items-center rounded-full hover:bg-[#059473] hover:text-white hover:rotate-[720deg] transition-all"
                                                                 >
                                                                         <RiShoppingCartLine />

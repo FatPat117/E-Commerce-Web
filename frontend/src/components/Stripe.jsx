@@ -1,24 +1,31 @@
 import { Elements } from "@stripe/react-stripe-js";
-import { loadStripe } from "@stripe/stripe-js";
+import { loadStripe } from "@stripe/stripe-js/pure";
 import React, { useState } from "react";
+import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import api from "../api/api.js";
 import CheckoutForm from "./CheckoutForm";
-import toast from "react-hot-toast";
-const stripePromise = loadStripe(
+import { translateApiMessage } from "../utils/translateApiMessage";
+const loadPaymentClient = () => loadStripe(
         "pk_test_51RaH3APBwwmRlhpMfmf5s80OxN9OMAWM5Qn9rnmaJjNCsUoAiWKocPCvQa4bJefO6to5lr11FP6ejQfZ31A6V9Yc00Vg47FhDK"
 );
 const Stripe = ({ orderId, price }) => {
+        const { t } = useTranslation();
+        const [stripe, setStripe] = useState(null);
         const [clientSecret, setClientSecret] = useState(null);
-        const apperance = {
+        const appearance = {
                 theme: "stripe",
         };
         const options = {
-                apperance,
+                appearance,
                 clientSecret,
         };
 
         const createPayment = async () => {
                 try {
+                        const client = await loadPaymentClient();
+                        if (!client) throw new Error("Stripe unavailable");
+                        setStripe(client);
                         const response = await api.post(
                                 "/order/create-payment-intent",
                                 {
@@ -30,15 +37,17 @@ const Stripe = ({ orderId, price }) => {
 
                         setClientSecret(response.data.data.clientSecret);
                 } catch (error) {
-                        console.log(error.response.data);
-                        toast.error(error.response.data.message);
+                        console.log(error.response?.data);
+                        const raw = error.response?.data?.message;
+                        const msg = translateApiMessage(raw, t) || t("api.payment.intentNotCreated");
+                        toast.error(msg);
                 }
         };
 
         return (
                 <div className="mt-4">
                         {clientSecret ? (
-                                <Elements options={options} stripe={stripePromise}>
+                                <Elements options={options} stripe={stripe}>
                                         <CheckoutForm orderId={orderId} />
                                 </Elements>
                         ) : (

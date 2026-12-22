@@ -1,83 +1,47 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import Carousel from "react-multi-carousel";
 import "react-multi-carousel/lib/styles.css";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import { FiArrowUpRight, FiArrowRight, FiHeadphones } from "react-icons/fi";
 import { get_banners } from "../store/reducers/homeReducer";
-const Banner = () => {
+
+const responsive = { all: { breakpoint: { max: 10000, min: 0 }, items: 1 } };
+
+export default function Banner() {
         const dispatch = useDispatch();
-        const { banners } = useSelector((state) => state.home);
-
-        const responsive = {
-                superLargeDesktop: {
-                        breakpoint: { max: 4000, min: 3000 },
-                        items: 1,
-                },
-                desktop: {
-                        breakpoint: { max: 3000, min: 1024 },
-                        items: 1,
-                },
-                tablet: {
-                        breakpoint: { max: 1024, min: 464 },
-                        items: 1,
-                },
-                mobile: {
-                        breakpoint: { max: 464, min: 0 },
-                        items: 1,
-                },
-        };
-
-        useEffect(() => {
-                dispatch(get_banners());
-        }, []);
+        const { banners, categories } = useSelector(state => state.home);
+        const { t } = useTranslation();
+        useEffect(() => { dispatch(get_banners()); }, [dispatch]);
+        const collection = name => categories?.some(item => item.name === name)
+                ? "/products?category=" + encodeURIComponent(name) : "/shops";
 
         return (
-                <div className="w-full md-lg:mt-6">
-                        <div className="w-[85%] lg:w-[90%] mx-auto">
-                                <div className="w-full flex flex-wrap md-lg:gap-8">
-                                        {/* Banner  */}
-                                        <div className="w-full ">
-                                                <div className="my-8">
-                                                        <Carousel
-                                                                autoPlay={true}
-                                                                infinite={true}
-                                                                arrows={true}
-                                                                showDots={true}
-                                                                responsive={responsive}
-                                                        >
-                                                                {banners.length > 0
-                                                                        ? banners?.map((data, idx) => {
-                                                                                  return (
-                                                                                          <Link
-                                                                                                  key={idx}
-                                                                                                  to={`/product/details/${data?.link}`}
-                                                                                          >
-                                                                                                  <img
-                                                                                                          src={
-                                                                                                                  data?.banner
-                                                                                                          }
-                                                                                                          alt="banner"
-                                                                                                  />
-                                                                                          </Link>
-                                                                                  );
-                                                                          })
-                                                                        : [1, 2, 3, 4, 5].map((data, idx) => {
-                                                                                  return (
-                                                                                          <Link key={idx} to="#">
-                                                                                                  <img
-                                                                                                          src={`/images/banner/${data}.jpg`}
-                                                                                                          alt=""
-                                                                                                  />
-                                                                                          </Link>
-                                                                                  );
-                                                                          })}
-                                                        </Carousel>
-                                                </div>
-                                        </div>
-                                </div>
+                <section className="shop-width hero" aria-label={t("store.highlights")}>
+                        <Carousel responsive={responsive} infinite arrows showDots>
+                                {[
+                                        <Link key="audio" className="lead-story" to={collection("Audio")}>
+                                                <span className="story-tag"><FiHeadphones />{t("store.audio")}</span>
+                                                <h1>{t("store.sound")}<br />{t("store.rhythm")}</h1>
+                                                <span className="story-action">{t("store.shopNow")} <FiArrowRight /></span>
+                                        </Link>,
+                                        ...(banners || []).map(item => (
+                                                <Link key={item._id || item.banner} className="campaign" to={item.link ? "/product/details/" + item.link : "/shops"}>
+                                                        <img src={item.banner} alt={t("store.shopNow")} />
+                                                </Link>
+                                        )),
+                                ]}
+                        </Carousel>
+                        <div className="side-stories">
+                                {["Footwear", "Watches"].map(name => (
+                                        <Link key={name} to={collection(name)} className={"story-" + name}>
+                                                <span>{t("store." + name)}</span>
+                                                <strong>{t("store." + name + "Title")}</strong>
+                                                <FiArrowUpRight aria-hidden />
+                                        </Link>
+                                ))}
                         </div>
-                </div>
+                </section>
         );
-};
-
-export default Banner;
+}

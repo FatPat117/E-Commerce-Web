@@ -3,6 +3,7 @@ import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import Carousel from "react-multi-carousel";
 import "react-multi-carousel/lib/styles.css";
 import { Link } from "react-router-dom";
+import ProductPrice from "./ProductPrice";
 const Products = ({ title, products }) => {
         const responsive = {
                 superLargeDesktop: {
@@ -58,19 +59,26 @@ const Products = ({ title, products }) => {
                                                                 return (
                                                                         <Link
                                                                                 key={idx}
-                                                                                to="#"
-                                                                                className="flex justify-start items-start"
+                                                                                to={`/product/details/${item?.slug}`}
+                                                                                className="flex justify-start items-start gap-1 rounded-md p-1 -m-1 transition-colors hover:bg-slate-50"
                                                                         >
-                                                                                <img
-                                                                                        src={item?.images[0]}
-                                                                                        alt="Product Images"
-                                                                                        className="w-[110px] h-[110px] "
-                                                                                />
-                                                                                <div className="px-3 flex justify-start items-start gap-1 flex-col text-slate-600 ">
-                                                                                        <h2>{item?.name}</h2>
-                                                                                        <span className="text-lg font-bold">
-                                                                                                ${item?.price}
-                                                                                        </span>
+                                                                                <div className="relative shrink-0">
+                                                                                        {Number(item?.discount) > 0 && (
+                                                                                                <span className="absolute -left-1 -top-1 z-[1] flex h-7 min-w-[28px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                                                                                                        -{item?.discount}%
+                                                                                                </span>
+                                                                                        )}
+                                                                                        <img
+                                                                                                src={item?.images[0]}
+                                                                                                alt=""
+                                                                                                className="h-[110px] w-[110px] object-cover"
+                                                                                        />
+                                                                                </div>
+                                                                                <div className="flex min-w-0 flex-1 flex-col gap-1 px-2 text-slate-700">
+                                                                                        <h2 className="line-clamp-2 text-sm font-semibold leading-snug">
+                                                                                                {item?.name}
+                                                                                        </h2>
+                                                                                        <ProductPrice product={item} size="sm" />
                                                                                 </div>
                                                                         </Link>
                                                                 );

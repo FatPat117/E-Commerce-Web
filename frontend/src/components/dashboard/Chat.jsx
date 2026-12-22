@@ -1,42 +1,43 @@
 import React, { useEffect, useRef, useState } from "react";
-import toast from "react-hot-toast";
 import { AiOutlineMessage, AiOutlinePlus } from "react-icons/ai";
 import { FaList } from "react-icons/fa";
 import { GrEmoji } from "react-icons/gr";
 import { IoSend } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useParams } from "react-router-dom";
-import io from "socket.io-client";
-import { add_friend, messageClear, send_message, updateMessage } from "../../store/reducers/chatReducer";
-// chỉ tạo socket 1 lần
-const localUrl = "http://localhost:5000";
-const productionUrl = "https://e-commerce-web-8l3q.onrender.com";
-const mode = "pro";
-
-const API_URL = mode == "pro" ? productionUrl : localUrl;
-// socket client
-const socket = io(API_URL, {
-        withCredentials: true,
-        transports: ["websocket"], // đảm bảo dùng websocket
-});
+import {
+        add_friend,
+        clearFriendUnread,
+        clearHighlightedFriend,
+        messageClear,
+        send_message,
+        updateMessage,
+} from "../../store/reducers/chatReducer";
+import orderSocket from "../../utils/orderSocket";
 
 const Chat = () => {
         const dispatch = useDispatch();
         const { sellerId } = useParams();
         const { userInfo } = useSelector((state) => state.auth);
-        const { myFriends, friendMessages, currentFriend, successMessage } = useSelector((state) => state.chat);
+        const { myFriends, friendMessages, currentFriend, successMessage, friendUnreadById, friendLastMessageById, highlightedFriendId } =
+                useSelector((state) => state.chat);
         const [text, setText] = useState("");
         const [receiverMessage, setReceiverMessage] = useState("");
         const [activeSeller, setActiveSeller] = useState([]);
         const [show, setShow] = useState(false);
-        const scrollRef = useRef(null);
+        const messagesEndRef = useRef(null);
         useEffect(() => {
-                socket.emit("add_user", userInfo.id, userInfo);
+                if (userInfo?.id) {
+                        orderSocket.emit("add_user", userInfo.id, userInfo);
+                }
         }, [userInfo]);
 
         useEffect(() => {
                 dispatch(add_friend({ sellerId: sellerId || "", userId: userInfo?.id }));
-        }, [sellerId, userInfo?.id]);
+                if (sellerId) {
+                        dispatch(clearFriendUnread(sellerId));
+                }
+        }, [sellerId, userInfo?.id, dispatch]);
 
         const sendMessage = (e) => {
                 e.preventDefault();
@@ -54,37 +55,46 @@ const Chat = () => {
                         setActiveSeller(allSeller);
                 };
 
-                socket.on("seller_message", handleSellerMessage);
-                socket.on("activeSeller", handleActiveSeller);
+                orderSocket.on("seller_message", handleSellerMessage);
+                orderSocket.on("activeSeller", handleActiveSeller);
 
                 return () => {
-                        socket.off("seller_message", handleSellerMessage);
-                        socket.off("activeSeller", handleActiveSeller);
+                        orderSocket.off("seller_message", handleSellerMessage);
+                        orderSocket.off("activeSeller", handleActiveSeller);
                 };
         }, []);
 
         useEffect(() => {
                 if (successMessage) {
-                        socket.emit("send_customer_message", friendMessages[friendMessages.length - 1]);
+                        const msgs = friendMessages ?? [];
+                        const last = msgs[msgs.length - 1];
+                        if (last) orderSocket.emit("send_customer_message", last);
                         dispatch(messageClear());
                 }
-        }, [successMessage]);
+        }, [successMessage, friendMessages, dispatch]);
 
         useEffect(() => {
                 if (receiverMessage) {
                         if (sellerId == receiverMessage.senderId && userInfo?.id == receiverMessage.receiverId) {
                                 dispatch(updateMessage(receiverMessage));
-                        } else {
-                                toast.success(receiverMessage?.senderName + " " + "Send A message");
-                                dispatch(messageClear());
+                                dispatch(clearFriendUnread(sellerId));
                         }
                 }
-        }, [receiverMessage]);
+        }, [receiverMessage, sellerId, userInfo?.id, dispatch]);
+
+        useEffect(() => {
+                if (!highlightedFriendId) return;
+                const timeoutId = setTimeout(() => {
+                        dispatch(clearHighlightedFriend());
+                }, 2500);
+
+                return () => clearTimeout(timeoutId);
+        }, [highlightedFriendId, dispatch]);
 
         // Scroll
         useEffect(() => {
-                scrollRef.current?.scrollIntoView({ behavior: "smooth" });
-        }, [receiverMessage, friendMessages]);
+                messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+        }, [(friendMessages ?? []).length, sellerId]);
         return (
                 <div className="bg-white p-3 rounded-md">
                         <div className="w-full flex relative">
@@ -100,12 +110,20 @@ const Chat = () => {
                                                 <span>Message</span>
                                         </div>
                                         <div className="w-full flex flex-col text-slate-600 py-4 h-[400px] pr-3">
-                                                {myFriends?.map((friend, idx) => (
+                                                {myFriends?.map((friend, idx) => {
+                                                        const friendId = friend.friendId?.toString();
+                                                        const unreadCount = friendUnreadById[friendId] || 0;
+                                                        const lastMessagePreview = friendLastMessageById[friendId];
+                                                        return (
                                                         <Link
                                                                 onClick={() => setShow(false)}
                                                                 key={idx}
                                                                 to={`/dashboard/chat/${friend.friendId}`}
-                                                                className={`flex gap-2 justify-start items-center pl-2 py-[5px]`}
+                                                                className={`min-h-[44px] flex gap-2 justify-start items-center pl-2 py-[5px] rounded-md transition-all duration-300 ${
+                                                                        highlightedFriendId === friendId
+                                                                                ? "bg-yellow-100 ring-1 ring-yellow-300"
+                                                                                : ""
+                                                                }`}
                                                         >
                                                                 <div className="w-[30px] h-[30px] rounded-full relative">
                                                                         {activeSeller?.some(
@@ -118,9 +136,31 @@ const Chat = () => {
 
                                                                         <img src={friend.image} alt="object-contain" />
                                                                 </div>
-                                                                <span>{friend.shopName}</span>
+                                                                <div className="flex-1 min-w-0">
+                                                                        <div className="flex items-center justify-between">
+                                                                                <span className="truncate">
+                                                                                        {friend.shopName}
+                                                                                </span>
+                                                                                {unreadCount > 0 ? (
+                                                                                        <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[11px] flex items-center justify-center">
+                                                                                                {unreadCount > 99
+                                                                                                        ? "99+"
+                                                                                                        : unreadCount}
+                                                                                        </span>
+                                                                                ) : null}
+                                                                        </div>
+                                                                        {lastMessagePreview?.text ? (
+                                                                                <span className="block text-[11px] text-slate-500 truncate max-w-[150px]">
+                                                                                        {lastMessagePreview.senderName
+                                                                                                ? `${lastMessagePreview.senderName}: `
+                                                                                                : ""}
+                                                                                        {lastMessagePreview.text}
+                                                                                </span>
+                                                                        ) : null}
+                                                                </div>
                                                         </Link>
-                                                ))}
+                                                        );
+                                                })}
                                         </div>
                                 </div>
                                 <div className="md-lg:w-[calc(100%-230px)] w-full">
@@ -162,7 +202,6 @@ const Chat = () => {
                                                                                         return (
                                                                                                 <div
                                                                                                         key={idx}
-                                                                                                        ref={scrollRef}
                                                                                                         className="w-full flex gap-2 justify-start items-center text-[14px]"
                                                                                                 >
                                                                                                         <img
@@ -184,7 +223,6 @@ const Chat = () => {
                                                                                         return (
                                                                                                 <div
                                                                                                         key={idx}
-                                                                                                        ref={scrollRef}
                                                                                                         className="w-full flex gap-2 justify-end items-center text-[14px]"
                                                                                                 >
                                                                                                         <img
@@ -203,6 +241,7 @@ const Chat = () => {
                                                                                         );
                                                                                 }
                                                                         })}
+                                                                        <div ref={messagesEndRef} />
                                                                 </div>
                                                         </div>
                                                         <form

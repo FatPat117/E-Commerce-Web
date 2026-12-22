@@ -1,0 +1,40 @@
+{
+        "common": {
+                "loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ..."
+        },
+        "header": {
+                "login": "ಲಾಗಿನ್",
+                "support24": "24/7 ಬೆಂಬಲ"
+        },
+        "nav": {
+                "home": "ಮುಖಪುಟ",
+                "shop": "ಅಂಗಡಿ",
+                "blog": "ಬ್ಲಾಗ್",
+                "aboutUs": "ನಮ್ಮ ಬಗ್ಗೆ",
+                "contactUs": "ಸಂಪರ್ಕ"
+        },
+        "search": {
+                "allCategory": "ಎಲ್ಲಾ ವರ್ಗಗಳು",
+                "selectCategory": "ವರ್ಗ ಆಯ್ಕೆಮಾಡಿ",
+                "placeholder": "ಹುಡುಕಿ...",
+                "button": "ಹುಡುಕಿ"
+        },
+        "footer": {
+                "address": "ವಿಳಾಸ: 1234 Main Street, Cajun",
+                "phone": "ಫೋನ್: +123456789",
+                "email": "ಇಮೇಲ್: support@gmail.com",
+                "usefulLink": "ಉಪಯುಕ್ತ ಲಿಂಕ್‌ಗಳು",
+                "aboutUs": "ನಮ್ಮ ಬಗ್ಗೆ",
+                "aboutOurShop": "ನಮ್ಮ ಅಂಗಡಿ",
+                "deliveryInfo": "ವಿತರಣೆ ಮಾಹಿತಿ",
+                "privacyPolicy": "ಗೌಪ್ಯತೆ ನೀತಿ",
+                "blogs": "ಬ್ಲಾಗ್",
+                "ourService": "ನಮ್ಮ ಸೇವೆ",
+                "companyProfile": "ಕಂಪನಿ ಪ್ರೊಫೈಲ್",
+                "joinOurShop": "ಅಂಗಡಿಗೆ ಸೇರಿ",
+                "newsletterHint": "ಇತ್ತೀಚಿನ ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಕೊಡುಗೆಗಳ ಬಗ್ಗೆ ಇಮೇಲ್ ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಪಡೆಯಿರಿ",
+                "emailPlaceholder": "ನಿಮ್ಮ ಇಮೇಲ್ ನಮೂದಿಸಿ",
+                "subscribe": "ಚಂದಾದಾರರಾಗಿ",
+                "copyright": "ಕೃತಿಸ್ವಾಮ್ಯ ©2025: ಎಲ್ಲಾ ಹಕ್ಕುಗಳು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ"
+        }
+}

@@ -1,0 +1,235 @@
+{
+        "store": {
+                "all": "All",
+                "highlights": "Highlights",
+                "spotlight": "In focus",
+                "shopNow": "Shop now",
+                "categories": "Shop by category",
+                "viewAll": "View all",
+                "audio": "Audio collection",
+                "sound": "Feel the",
+                "rhythm": "sound.",
+                "Footwear": "Footwear",
+                "FootwearTitle": "Step it up",
+                "Watches": "Watches",
+                "WatchesTitle": "On time",
+                "picks": "Discover",
+                "featured": "Featured",
+                "latest": "New in",
+                "top": "Top rated",
+                "deals": "Deals",
+                "save": "Add to wishlist",
+                "details": "View details",
+                "buy": "Buy now",
+                "add": "Add to cart"
+        },
+        "guide": {
+                "cart": "Cart",
+                "shipping": "Shipping",
+                "payment": "Payment",
+                "title": "Buying guides",
+                "audio": "Headphones for a daily commute",
+                "audioTip": "A folding headband saves space in a bag. If you wear glasses, look for soft ear pads and check how much pressure the headband applies.",
+                "footwear": "A better fit for your next pair",
+                "footwearTip": "Measure both feet with the socks you usually wear. Compare the longer measurement with the seller’s size chart before you order.",
+                "watches": "A watch that fits your wrist",
+                "watchesTip": "Measure your wrist where you wear your watch. Compare that number with the strap range and check the case width separately.",
+                "about": "EasyShop brings independent stores together so you can browse fashion, home essentials and electronics in one place.",
+                "how": "Compare prices and reviews, save your favorites or ask a seller about the details. Track each purchase from your orders page.",
+                "help": "For a question about an item, open a chat with the seller. For an existing purchase, check the order details first.",
+                "orders": "My orders",
+                "chat": "Message a seller",
+                "account": "My account",
+                "saved": "Wishlist",
+                "up": "Back to top"
+        },
+        "common": {
+                "loading": "Loading..."
+        },
+        "header": {
+                "login": "Login",
+                "support24": "Support 24/7"
+        },
+        "nav": {
+                "home": "Home",
+                "shop": "Shop",
+                "blog": "Blog",
+                "aboutUs": "About Us",
+                "contactUs": "Contact us"
+        },
+        "search": {
+                "allCategory": "All categories",
+                "selectCategory": "Select Category",
+                "placeholder": "Search...",
+                "button": "Search"
+        },
+        "cart": {
+                "stockLimit": "Maximum quantity in stock is {{stock}}"
+        },
+        "product": {
+                "outOfStock": "Out of stock",
+                "minQuantity": "Minimum quantity is 1"
+        },
+        "wishlist": {
+                "movedToCart": "Added to cart from wishlist",
+                "productNotFound": "Product not found",
+                "actionFailed": "Something went wrong. Please try again."
+        },
+        "api": {
+                "cart": {
+                        "productAdded": "Product added to cart",
+                        "updated": "Cart updated",
+                        "quantityExceedsStock": "Quantity exceeds available stock",
+                        "productDeleted": "Cart item removed",
+                        "quantityIncreased": "Cart quantity updated",
+                        "quantityDecreased": "Cart quantity updated"
+                },
+                "wishlist": {
+                        "alreadyInWishlist": "Product is already in wishlist",
+                        "added": "Product added to wishlist",
+                        "removed": "Product removed from wishlist"
+                },
+                "customer": {
+                        "emailInUse": "This email is already registered",
+                        "registerSuccess": "Registration successful",
+                        "invalidEmail": "Invalid email",
+                        "loginSuccess": "Login successful",
+                        "logoutSuccess": "Logged out successfully",
+                        "googleCredentialRequired": "Google sign-in data is required",
+                        "googleTokenInvalid": "Invalid Google token",
+                        "googlePayloadInvalid": "Invalid Google account data",
+                        "googleAuthSuccess": "Signed in with Google successfully"
+                },
+                "review": {
+                        "added": "Review submitted successfully"
+                },
+                "home": {
+                        "noCategories": "No categories found",
+                        "noProducts": "No products found"
+                },
+                "order": {
+                        "notFound": "Order not found",
+                        "invalidProducts": "Invalid order data",
+                        "placedSuccess": "Order placed successfully",
+                        "noOrders": "No orders found",
+                        "notUpdated": "Order could not be updated",
+                        "statusUpdated": "Order status updated",
+                        "statusChangedToast": "Order status: {{status}}",
+                        "socketTitle": "Order status updated",
+                        "socketMessage": "Your order is now: {{status}}"
+                },
+                "payment": {
+                        "intentNotCreated": "Payment could not be started",
+                        "intentCreated": "Payment started",
+                        "confirmed": "Payment confirmed",
+                        "codConfirmed": "Cash on delivery confirmed",
+                        "orderNotFoundRetry": "Order not found. Please place your order again.",
+                        "codConfirmFailed": "Could not confirm cash on delivery order"
+                },
+                "auth": {
+                        "loginRequired": "Please log in to continue",
+                        "googleLoginFailed": "Google sign-in failed",
+                        "googleRegisterFailed": "Google sign-up failed"
+                },
+                "validation": {
+                        "invalidField": "Invalid {{field}}"
+                },
+                "errors": {
+                        "productNotFound": "Product not found",
+                        "userNotFound": "User not found",
+                        "allFieldsRequired": "All fields are required",
+                        "passwordIncorrect": "Incorrect password",
+                        "customerNotFound": "Customer not found",
+                        "routeNotFound": "Page not found"
+                },
+                "orderStatus": {
+                        "pending": "Pending",
+                        "placed": "Placed",
+                        "cancelled": "Cancelled",
+                        "warehouse": "At warehouse",
+                        "paid": "Paid",
+                        "cod": "Cash on delivery",
+                        "processing": "Processing",
+                        "shipped": "Shipped",
+                        "delivered": "Delivered"
+                },
+                "chat": {
+                        "seller": "Seller",
+                        "sentAMessage": "sent a message",
+                        "toast": "{{name}}: {{text}}",
+                        "newMessageFrom": "New message from {{name}}"
+                }
+        },
+        "stripe": {
+                "unexpected": "Something went wrong with the payment. Please try again.",
+                "errors": {
+                        "authentication_required": "This payment requires authentication. Please try again and complete verification.",
+                        "card_declined": "Your card was declined. Try another card or contact your bank.",
+                        "expired_card": "Your card has expired. Use a different card.",
+                        "incorrect_cvc": "The card's security code is incorrect.",
+                        "incorrect_number": "The card number is incorrect.",
+                        "incorrect_zip": "The postal code is incorrect.",
+                        "insufficient_funds": "Your card has insufficient funds.",
+                        "invalid_cvc": "The card's security code is invalid.",
+                        "invalid_expiry_month": "The card's expiration month is invalid.",
+                        "invalid_expiry_year": "The card's expiration year is invalid.",
+                        "invalid_number": "The card number is invalid.",
+                        "processing_error": "An error occurred while processing the card. Try again in a moment.",
+                        "generic_decline": "Your card was declined. Try another card or contact your bank.",
+                        "lost_card": "This card was reported lost. Use a different card.",
+                        "stolen_card": "This card was reported stolen. Use a different card.",
+                        "try_again_later": "The payment could not be processed right now. Please try again later.",
+                        "withdrawal_count_limit_exceeded": "You have exceeded the withdrawal or purchase limit on this card.",
+                        "payment_intent_authentication_failure": "Payment authentication failed. Please try again.",
+                        "amount_too_large": "The amount is too large for this payment method.",
+                        "amount_too_small": "The amount is too small.",
+                        "balance_insufficient": "Insufficient balance on the card or account.",
+                        "do_not_honor": "Your bank declined the payment. Contact your bank for details.",
+                        "duplicate_transaction": "This looks like a duplicate payment. Check your statement before trying again.",
+                        "fraudulent": "This payment was blocked for security reasons.",
+                        "invalid_account": "The card or account is invalid.",
+                        "new_account_information_available": "The card details need to be updated. Try again with current information.",
+                        "no_action_taken": "The bank did not complete the payment. Try again or use another card.",
+                        "not_permitted": "This payment is not allowed on this card.",
+                        "pickup_card": "This card cannot be used for this payment. Contact your bank.",
+                        "pin_try_exceeded": "Too many incorrect PIN attempts. Contact your bank.",
+                        "reenter_transaction": "The bank could not process this payment. Try again.",
+                        "restricted_card": "This card cannot be used for this type of purchase.",
+                        "revocation_of_all_authorizations": "The card was declined. Contact your bank.",
+                        "revocation_of_authorization": "The card was declined. Contact your bank.",
+                        "security_violation": "The payment was declined for security reasons.",
+                        "service_not_allowed": "This card does not support this type of payment.",
+                        "stop_payment_order": "The payment was stopped. Contact your bank.",
+                        "testmode_decline": "A test card was declined as expected.",
+                        "transaction_not_allowed": "Your bank does not allow this transaction.",
+                        "call_issuer": "Your bank declined the payment. Call the number on your card.",
+                        "card_not_supported": "This card type is not supported.",
+                        "currency_not_supported": "This currency is not supported for this card.",
+                        "email_invalid": "The email address is invalid.",
+                        "invalid_request_error": "Invalid payment request. Refresh the page and try again.",
+                        "parameter_invalid_empty": "A required field is missing.",
+                        "payment_method_unactivated": "This payment method is not active yet.",
+                        "resource_missing": "Payment information is missing. Start the payment again.",
+                        "setup_intent_unexpected_state": "The payment session is in an invalid state. Start again.",
+                        "payment_intent_unexpected_state": "The payment session is in an invalid state. Start again."
+                }
+        },
+        "footer": {
+                "address": "Address: 1234 Main Street, Cajun",
+                "phone": "Phone: +123456789",
+                "email": "Email: support@gmail.com",
+                "usefulLink": "Useful Link",
+                "aboutUs": "About us",
+                "aboutOurShop": "About Our Shop",
+                "deliveryInfo": "Delivery Information",
+                "privacyPolicy": "Privacy Policy",
+                "blogs": "Blogs",
+                "ourService": "Our Service",
+                "companyProfile": "Company Profile",
+                "joinOurShop": "Join Our Shop",
+                "newsletterHint": "Get Emails update about our latest products and offers",
+                "emailPlaceholder": "Enter your email",
+                "subscribe": "Subscribe",
+                "copyright": "Copyright ©2025: All rights reserved"
+        }
+}

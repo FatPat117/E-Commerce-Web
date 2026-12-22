@@ -1,6 +1,10 @@
 import { LinkAuthenticationElement, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { translateStripeError } from "../utils/translateStripeError";
+
 const CheckoutForm = ({ orderId }) => {
+        const { t } = useTranslation();
         useEffect(() => {
                 localStorage.setItem("orderId", orderId);
         }, [orderId]);
@@ -27,9 +31,9 @@ const CheckoutForm = ({ orderId }) => {
                 });
 
                 if (error.type == "card_error" || error.type == "validation_error") {
-                        setMessage(error.message);
+                        setMessage(translateStripeError(error, t));
                 } else {
-                        setMessage("An Unexpected error occured");
+                        setMessage(translateStripeError(error, t) || t("stripe.unexpected"));
                 }
 
                 setIsLoading(false);
