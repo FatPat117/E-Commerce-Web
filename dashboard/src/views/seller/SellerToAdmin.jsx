@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import {
         get_seller_messages,
@@ -33,13 +34,20 @@ const SellerToAdmin = () => {
 
         useEffect(() => {
                 if (successMessage) {
-                        socket.emit("send_message_seller_to_admin", sellerAdminMessage[sellerAdminMessage.length - 1]);
+                        const last = sellerAdminMessage[sellerAdminMessage.length - 1];
+                        socket.emit("send_message_seller_to_admin", {
+                                ...last,
+                                senderId: last?.senderId ?? userInfo?._id,
+                                senderName: last?.senderName ?? userInfo?.name,
+                                message: last?.message ?? last?.text ?? "",
+                        });
                         dispatch(messageClear());
                 }
-        }, [successMessage]);
+        }, [successMessage, sellerAdminMessage, userInfo, dispatch]);
 
         useEffect(() => {
                 const handleAdminMessage = (message) => {
+                        toast.success(`${message?.senderName} sent a message`);
                         dispatch(updateAdminMessage(message));
                 };
 

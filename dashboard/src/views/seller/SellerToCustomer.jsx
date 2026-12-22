@@ -5,6 +5,8 @@ import { IoMdClose } from "react-icons/io";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useParams } from "react-router-dom";
 import {
+        clearHighlightedCustomer,
+        clearUnreadCustomer,
         get_customer_messages,
         get_customers,
         messageClear,
@@ -16,7 +18,15 @@ const SellerToCustomer = () => {
         const { customerId } = useParams();
         const dispatch = useDispatch();
         const { userInfo } = useSelector((state) => state.auth);
-        const { customers, messages, currentCustomer, successMessage } = useSelector((state) => state.chat);
+        const {
+                customers,
+                messages,
+                currentCustomer,
+                successMessage,
+                customerUnreadById,
+                customerLastMessageById,
+                highlightedCustomerId,
+        } = useSelector((state) => state.chat);
         const [text, setText] = useState("");
         const [show, setShow] = useState(false);
         const [receiverMessage, setReceiverMessage] = useState("");
@@ -24,13 +34,14 @@ const SellerToCustomer = () => {
         const scrollRef = useRef(null);
         useEffect(() => {
                 dispatch(get_customers(userInfo?._id));
-        }, [userInfo?.id]);
+        }, [dispatch, userInfo?._id]);
 
         useEffect(() => {
                 if (customerId) {
+                        dispatch(clearUnreadCustomer({ customerId }));
                         dispatch(get_customer_messages(customerId));
                 }
-        }, [customerId]);
+        }, [customerId, dispatch]);
 
         const sendMessage = (e) => {
                 e.preventDefault();
@@ -51,7 +62,7 @@ const SellerToCustomer = () => {
                         socket.emit("send_seller_message", messages[messages.length - 1]);
                         dispatch(messageClear());
                 }
-        }, [successMessage]);
+        }, [successMessage, messages, dispatch]);
 
         useEffect(() => {
                 const handleCustomerMessage = (message) => {
@@ -73,14 +84,23 @@ const SellerToCustomer = () => {
 
         useEffect(() => {
                 if (receiverMessage) {
+                        toast.success(`${receiverMessage?.senderName} sent a message`);
                         if (customerId == receiverMessage.senderId && userInfo?._id == receiverMessage.receiverId) {
                                 dispatch(updateMessage(receiverMessage));
                         } else {
-                                toast.success(receiverMessage?.senderName + " " + "Send A message");
                                 dispatch(messageClear());
                         }
                 }
-        }, [receiverMessage]);
+        }, [receiverMessage, customerId, userInfo?._id, dispatch]);
+
+        useEffect(() => {
+                if (!highlightedCustomerId) return;
+                const timeoutId = setTimeout(() => {
+                        dispatch(clearHighlightedCustomer());
+                }, 2500);
+
+                return () => clearTimeout(timeoutId);
+        }, [highlightedCustomerId, dispatch]);
 
         // Scroll
         useEffect(() => {
@@ -108,12 +128,22 @@ const SellerToCustomer = () => {
                                                         </div>
 
                                                         {/* Chat list */}
-                                                        {customers?.map((customer, idx) => (
+                                                        {customers?.map((customer, idx) => {
+                                                                const currentCustomerId = customer.friendId?.toString();
+                                                                const unreadCount =
+                                                                        customerUnreadById[currentCustomerId] || 0;
+                                                                const lastMessagePreview =
+                                                                        customerLastMessageById[currentCustomerId];
+                                                                return (
                                                                 <Link
                                                                         to={`/seller/dashboard/chat-customer/${customer.friendId}`}
                                                                         key={idx}
                                                                         className={
-                                                                                "h-[60px] flex items-center justify-start gap-3 text-white p-2 rounded-md cursor-pointer bg-[#8288ed]"
+                                                                                `min-h-[60px] flex mb-2 items-center justify-start gap-3 text-white p-2 rounded-md cursor-pointer transition-all duration-300 ${
+                                                                                        highlightedCustomerId === currentCustomerId
+                                                                                                ? "bg-yellow-500/60 ring-2 ring-yellow-300"
+                                                                                                : "bg-[#8288ed]"
+                                                                                }`
                                                                         }
                                                                 >
                                                                         <div className="relative">
@@ -139,10 +169,26 @@ const SellerToCustomer = () => {
                                                                                         <h2 className="text-base font-semibold">
                                                                                                 {customer.shopName}
                                                                                         </h2>
+                                                                                        {unreadCount > 0 ? (
+                                                                                                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[11px] flex items-center justify-center">
+                                                                                                        {unreadCount > 99
+                                                                                                                ? "99+"
+                                                                                                                : unreadCount}
+                                                                                                </span>
+                                                                                        ) : null}
                                                                                 </div>
+                                                                                {lastMessagePreview?.text ? (
+                                                                                        <span className="text-[12px] text-white/80 truncate max-w-[170px]">
+                                                                                                {lastMessagePreview.senderName
+                                                                                                        ? `${lastMessagePreview.senderName}: `
+                                                                                                        : ""}
+                                                                                                {lastMessagePreview.text}
+                                                                                        </span>
+                                                                                ) : null}
                                                                         </div>
                                                                 </Link>
-                                                        ))}
+                                                                );
+                                                        })}
                                                 </div>
                                         </div>
 

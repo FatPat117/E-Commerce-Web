@@ -1,6 +1,30 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import api from "../../api/api";
 
+const moveCustomerToTop = (customers = [], customerId) => {
+        if (!customerId) return customers;
+        const targetId = customerId.toString();
+        const idx = customers.findIndex((friend) => friend.friendId?.toString() === targetId);
+        if (idx <= 0) return customers;
+
+        const next = [...customers];
+        const [picked] = next.splice(idx, 1);
+        next.unshift(picked);
+        return next;
+};
+
+const moveSellerToTop = (sellers = [], sellerId) => {
+        if (!sellerId) return sellers;
+        const targetId = sellerId.toString();
+        const idx = sellers.findIndex((seller) => seller?._id?.toString() === targetId);
+        if (idx <= 0) return sellers;
+
+        const next = [...sellers];
+        const [picked] = next.splice(idx, 1);
+        next.unshift(picked);
+        return next;
+};
+
 // get all customers
 export const get_customers = createAsyncThunk(
         "chat/get_customers",
@@ -129,6 +153,20 @@ const chatReducer = createSlice({
                 currentSeller: null,
                 currentCustomer: null,
                 sellers: [],
+                unreadCustomerCount: 0,
+                unreadSupportCount: 0,
+                customerUnreadById: {},
+                customerLastMessageById: {},
+                lastCustomerNotification: null,
+                lastSupportNotification: null,
+                highlightedCustomerId: null,
+                unreadAdminChatCount: 0,
+                adminSellerUnreadById: {},
+                adminSellerLastMessageById: {},
+                highlightedAdminSellerId: null,
+                lastAdminChatNotification: null,
+                /** Tránh đếm trùng khi vừa nhận socket vừa poll API */
+                processedAdminSellerChatIds: {},
         },
         reducers: {
                 messageClear(state) {
@@ -137,6 +175,16 @@ const chatReducer = createSlice({
                 },
                 updateMessage(state, action) {
                         state.messages = [...state.messages, action.payload];
+                        const senderId = action.payload?.senderId?.toString();
+                        const receiverId = action.payload?.receiverId?.toString();
+                        const customerId = senderId === state.currentCustomer?._id?.toString() ? senderId : receiverId;
+
+                        if (customerId) {
+                                state.customerLastMessageById[customerId] = {
+                                        text: action.payload?.message || "",
+                                        senderName: action.payload?.senderName || "",
+                                };
+                        }
                 },
                 updateSellers(state, action) {
                         state.activeSeller = action.payload;
@@ -149,6 +197,96 @@ const chatReducer = createSlice({
                 },
                 updateSellerMessage(state, action) {
                         state.sellerAdminMessage = [...state.sellerAdminMessage, action.payload];
+                },
+                registerCustomerNotification(state, action) {
+                        const message = action.payload;
+                        const senderId = message?.senderId?.toString();
+                        if (!senderId) return;
+
+                        state.unreadCustomerCount += 1;
+                        state.customerUnreadById[senderId] = (state.customerUnreadById[senderId] || 0) + 1;
+                        state.customerLastMessageById[senderId] = {
+                                text: message?.message || "",
+                                senderName: message?.senderName || "Customer",
+                        };
+                        state.lastCustomerNotification = {
+                                senderId,
+                                senderName: message?.senderName || "Customer",
+                                text: message?.message || "",
+                        };
+                        state.customers = moveCustomerToTop(state.customers, senderId);
+                        state.highlightedCustomerId = senderId;
+                },
+                registerSupportNotification(state, action) {
+                        const message = action.payload;
+                        state.unreadSupportCount += 1;
+                        state.lastSupportNotification = {
+                                senderName: message?.senderName || "Admin",
+                                text: message?.message || "",
+                        };
+                },
+                clearUnreadCustomer(state, action) {
+                        const customerId = action.payload?.customerId?.toString();
+                        if (customerId) {
+                                const unreadOfCustomer = state.customerUnreadById[customerId] || 0;
+                                state.unreadCustomerCount = Math.max(0, state.unreadCustomerCount - unreadOfCustomer);
+                                delete state.customerUnreadById[customerId];
+                                return;
+                        }
+                        state.unreadCustomerCount = 0;
+                        state.customerUnreadById = {};
+                },
+                clearUnreadSupport(state) {
+                        state.unreadSupportCount = 0;
+                },
+                clearHighlightedCustomer(state) {
+                        state.highlightedCustomerId = null;
+                },
+                registerAdminSellerNotification(state, action) {
+                        const message = action.payload;
+                        const mid =
+                                message?._id != null
+                                        ? typeof message._id === "string"
+                                                ? message._id
+                                                : message._id.toString?.() || String(message._id)
+                                        : null;
+                        if (mid) {
+                                if (state.processedAdminSellerChatIds[mid]) {
+                                        return;
+                                }
+                                state.processedAdminSellerChatIds[mid] = true;
+                        }
+                        const senderId = message?.senderId?.toString();
+                        if (!senderId) return;
+
+                        state.unreadAdminChatCount += 1;
+                        state.adminSellerUnreadById[senderId] = (state.adminSellerUnreadById[senderId] || 0) + 1;
+                        state.adminSellerLastMessageById[senderId] = {
+                                text: message?.message || "",
+                                senderName: message?.senderName || "Seller",
+                        };
+                        state.lastAdminChatNotification = {
+                                senderId,
+                                senderName: message?.senderName || "Seller",
+                                text: message?.message || "",
+                        };
+                        state.sellers = moveSellerToTop(state.sellers, senderId);
+                        state.highlightedAdminSellerId = senderId;
+                },
+                clearAdminSellerUnread(state, action) {
+                        const sellerId = action.payload?.sellerId?.toString();
+                        if (!sellerId) return;
+
+                        const unreadOfSeller = state.adminSellerUnreadById[sellerId] || 0;
+                        state.unreadAdminChatCount = Math.max(0, state.unreadAdminChatCount - unreadOfSeller);
+                        delete state.adminSellerUnreadById[sellerId];
+                },
+                clearAllAdminSellerUnread(state) {
+                        state.unreadAdminChatCount = 0;
+                        state.adminSellerUnreadById = {};
+                },
+                clearHighlightedAdminSeller(state) {
+                        state.highlightedAdminSellerId = null;
                 },
         },
         // Customer register
@@ -165,20 +303,17 @@ const chatReducer = createSlice({
                 });
 
                 builder.addCase(send_message.fulfilled, (state, action) => {
-                        let tempFriends = state.customers;
-                        let index = tempFriends.findIndex(
-                                (friend) =>
-                                        friend.friendId.toString() === action.payload.data.message.receiverId.toString()
-                        );
-                        while (index > 0) {
-                                let temp = tempFriends[index];
-                                tempFriends[index] = tempFriends[index - 1];
-                                tempFriends[index - 1] = temp;
-                                index--;
-                        }
-                        state.customers = tempFriends;
+                        const receiverId = action.payload.data.message.receiverId?.toString();
+                        state.customers = moveCustomerToTop(state.customers, receiverId);
+                        state.highlightedCustomerId = receiverId || null;
 
                         state.messages = [...state.messages, action.payload.data.message];
+                        if (receiverId) {
+                                state.customerLastMessageById[receiverId] = {
+                                        text: action.payload.data.message?.message || "",
+                                        senderName: action.payload.data.message?.senderName || "",
+                                };
+                        }
                         state.successMessage = action.payload.message;
                 });
 
@@ -189,6 +324,15 @@ const chatReducer = createSlice({
 
                 // Send message from admin to seller
                 builder.addCase(send_message_admin_to_seller.fulfilled, (state, action) => {
+                        const receiverId = action.payload.data.message?.receiverId?.toString();
+                        state.sellers = moveSellerToTop(state.sellers, receiverId);
+                        state.highlightedAdminSellerId = receiverId || null;
+                        if (receiverId) {
+                                state.adminSellerLastMessageById[receiverId] = {
+                                        text: action.payload.data.message?.message || "",
+                                        senderName: action.payload.data.message?.senderName || "Admin Support",
+                                };
+                        }
                         state.sellerAdminMessage = [...state.sellerAdminMessage, action.payload.data.message];
                         state.successMessage = action.payload.message;
                 });
@@ -208,5 +352,20 @@ const chatReducer = createSlice({
 
 export default chatReducer.reducer;
 
-export const { messageClear, updateMessage, updateSellers, updateCustomer, updateAdminMessage, updateSellerMessage } =
-        chatReducer.actions;
+export const {
+        messageClear,
+        updateMessage,
+        updateSellers,
+        updateCustomer,
+        updateAdminMessage,
+        updateSellerMessage,
+        registerCustomerNotification,
+        registerSupportNotification,
+        clearUnreadCustomer,
+        clearUnreadSupport,
+        clearHighlightedCustomer,
+        registerAdminSellerNotification,
+        clearAdminSellerUnread,
+        clearAllAdminSellerUnread,
+        clearHighlightedAdminSeller,
+} = chatReducer.actions;

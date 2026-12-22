@@ -83,7 +83,7 @@ const bannerReducer = createSlice({
                         state.loader = false;
                         state.banner = action.payload.data.banner;
                 });
-                builder.addCase(get_banner.rejected, (state, action) => {
+                builder.addCase(get_banner.rejected, (state) => {
                         state.loader = false;
 
                         state.banner = "";

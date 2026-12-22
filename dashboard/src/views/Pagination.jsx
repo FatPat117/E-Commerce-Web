@@ -25,6 +25,7 @@ const Pagination = ({ pageNumber, setPageNumber, totalItem, perPage, showPage })
                 for (let i = startPage; i <= endPage; i++) {
                         btns.push(
                                 <li
+                                        key={`page-${i}`}
                                         className={`w-[33px] h-[33px] rounded-full flex justify-center items-center cursor-pointer text-[#d0d2d6] transition-all duration-300  ${
                                                 pageNumber === i
                                                         ? "bg-indigo-300 shadow-lg shadow-indigo-300/50 text-white"
@@ -43,6 +44,7 @@ const Pagination = ({ pageNumber, setPageNumber, totalItem, perPage, showPage })
                 <ul className="flex gap-3">
                         {pageNumber > 1 && (
                                 <li
+                                        key="pagination-prev"
                                         className="w-[33px] h-[33px] rounded-full flex justify-center items-center bg-slate-300 text-[#000000] cursor-pointer hover:bg-indigo-400 hover:text-white transition-colors duration-300"
                                         onClick={() => {
                                                 setPageNumber(pageNumber - 1 <= 0 ? 1 : pageNumber - 1);
@@ -54,6 +56,7 @@ const Pagination = ({ pageNumber, setPageNumber, totalItem, perPage, showPage })
                         {createButton()}
                         {pageNumber < totalPage && (
                                 <li
+                                        key="pagination-next"
                                         className="w-[33px] h-[33px] rounded-full flex justify-center items-center bg-slate-300 text-[#000000] cursor-pointer hover:bg-indigo-400 hover:text-white transition-colors duration-300"
                                         onClick={() => {
                                                 setPageNumber(pageNumber + 1 > totalPage ? totalPage : pageNumber + 1);

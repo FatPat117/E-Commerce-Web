@@ -3,13 +3,11 @@ import React, { forwardRef, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { FixedSizeList as List } from "react-window";
+import { fetchAdminBadgeCounts } from "../../store/Reducers/adminBadgeReducer";
 import { confirm_payment_request, get_admin_request_payment, messageClear } from "../../store/Reducers/paymentReducer";
-function handleOnWheel({ deltaY }) {
-        // console.log(deltaY);
-}
 
 const outerElementType = forwardRef((props, ref) => {
-        return <div ref={ref} {...props} onWheel={handleOnWheel} />;
+        return <div ref={ref} {...props} />;
 });
 
 const PaymentRequest = () => {
@@ -58,12 +56,13 @@ const PaymentRequest = () => {
                 if (successMessage) {
                         toast.success(successMessage);
                         dispatch(messageClear());
+                        dispatch(fetchAdminBadgeCounts());
                 }
                 if (errorMessage) {
                         toast.error(errorMessage);
                         dispatch(messageClear());
                 }
-        }, [successMessage, errorMessage]);
+        }, [successMessage, errorMessage, dispatch]);
         return (
                 <div className="px-2 lg:px-7 pt-5">
                         <div className="w-full p-4 bg-[#6a5fdf] rounded-md">

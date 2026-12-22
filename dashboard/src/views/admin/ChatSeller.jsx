@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
-import toast from "react-hot-toast";
 import { FaList } from "react-icons/fa";
 import { IoMdClose } from "react-icons/io";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useParams } from "react-router-dom";
 import {
+        clearAllAdminSellerUnread,
+        clearAdminSellerUnread,
+        clearHighlightedAdminSeller,
         get_admin_messages,
         get_sellers,
         messageClear,
@@ -17,9 +19,17 @@ const ChatSeller = () => {
         const { userInfo } = useSelector((state) => state.auth);
         const { sellerId } = useParams();
         const dispatch = useDispatch();
-        const { sellers, activeSeller, sellerAdminMessage, currentSeller, successMessage } = useSelector(
-                (state) => state.chat
-        );
+        const {
+                sellers,
+                activeSeller,
+                sellerAdminMessage,
+                currentSeller,
+                successMessage,
+                adminSellerUnreadById,
+                adminSellerLastMessageById,
+                highlightedAdminSellerId,
+                unreadAdminChatCount,
+        } = useSelector((state) => state.chat);
         const [show, setShow] = useState(false);
         const [text, setText] = useState("");
         const [receiverMessage, setReceiverMessage] = useState(null);
@@ -44,16 +54,17 @@ const ChatSeller = () => {
 
         useEffect(() => {
                 if (sellerId) {
+                        dispatch(clearAdminSellerUnread({ sellerId }));
                         dispatch(get_admin_messages(sellerId));
                 }
-        }, [sellerId]);
+        }, [sellerId, dispatch]);
 
         useEffect(() => {
                 if (successMessage) {
                         socket.emit("send_message_admin_to_seller", sellerAdminMessage[sellerAdminMessage.length - 1]);
                         dispatch(messageClear());
                 }
-        }, [successMessage]);
+        }, [successMessage, sellerAdminMessage, dispatch]);
 
         useEffect(() => {
                 const handleCustomerMessage = (message) => {
@@ -74,12 +85,18 @@ const ChatSeller = () => {
                                 (userInfo?._id == receiverMessage.receiverId || receiverMessage.receiverId == "")
                         ) {
                                 dispatch(updateSellerMessage(receiverMessage));
-                        } else {
-                                toast.success(receiverMessage?.senderName + " " + "Send A message");
-                                dispatch(messageClear());
+                                dispatch(clearAdminSellerUnread({ sellerId }));
                         }
                 }
-        }, [receiverMessage]);
+        }, [receiverMessage, sellerId, userInfo?._id, dispatch]);
+
+        useEffect(() => {
+                if (!highlightedAdminSellerId) return;
+                const timeoutId = setTimeout(() => {
+                        dispatch(clearHighlightedAdminSeller());
+                }, 2500);
+                return () => clearTimeout(timeoutId);
+        }, [highlightedAdminSellerId, dispatch]);
 
         // Scroll
         useEffect(() => {
@@ -97,7 +114,23 @@ const ChatSeller = () => {
                                         >
                                                 <div className="w-full h-[calc(100vh-177px)] bg-[#9e99e9] md:bg-transparent overflow-y-auto transition-all duration-300">
                                                         <div className="flex text-xl justify-between items-center p-4 md:p-0 md:px-3 md:pb-3 text-white">
-                                                                <h2>Seller</h2>
+                                                                <div className="flex items-center gap-2">
+                                                                        <h2>Seller</h2>
+                                                                        {unreadAdminChatCount > 0 ? (
+                                                                                <span className="min-w-[20px] h-[20px] px-1 rounded-full bg-red-500 text-white text-xs flex items-center justify-center">
+                                                                                        {unreadAdminChatCount > 99
+                                                                                                ? "99+"
+                                                                                                : unreadAdminChatCount}
+                                                                                </span>
+                                                                        ) : null}
+                                                                </div>
+                                                                <button
+                                                                        type="button"
+                                                                        onClick={() => dispatch(clearAllAdminSellerUnread())}
+                                                                        className="text-[11px] px-2 py-1 rounded-md bg-white/20 hover:bg-white/30 transition-colors"
+                                                                >
+                                                                        Mark all read
+                                                                </button>
                                                                 <span
                                                                         className="block cursor-pointer md:hidden"
                                                                         onClick={() => setShow(!show)}
@@ -107,14 +140,22 @@ const ChatSeller = () => {
                                                         </div>
 
                                                         {/* Chat list */}
-                                                        {sellers?.map((seller, idx) => (
+                                                        {sellers?.map((seller, idx) => {
+                                                                const sellerIdKey = seller?._id?.toString();
+                                                                const unreadCount = adminSellerUnreadById[sellerIdKey] || 0;
+                                                                const lastMessagePreview =
+                                                                        adminSellerLastMessageById[sellerIdKey];
+                                                                return (
                                                                 <Link
                                                                         to={`/admin/dashboard/chat-seller/${seller._id}`}
                                                                         key={idx}
-                                                                        className={`h-[60px] flex items-center justify-start gap-3 text-white p-2 rounded-md cursor-pointer ${
+                                                                        className={`min-h-[60px] flex items-center justify-start gap-3 text-white p-2 rounded-md cursor-pointer transition-all duration-300 ${
                                                                                 currentSeller?._id.toString() ==
                                                                                 seller?._id.toString()
                                                                                         ? "bg-[#8288ed]"
+                                                                                        : highlightedAdminSellerId ===
+                                                                                          sellerIdKey
+                                                                                        ? "bg-yellow-500/60 ring-2 ring-yellow-300"
                                                                                         : "bg-transparent"
                                                                         }`}
                                                                 >
@@ -141,10 +182,26 @@ const ChatSeller = () => {
                                                                                         <h2 className="text-base font-semibold">
                                                                                                 {seller?.name}
                                                                                         </h2>
+                                                                                        {unreadCount > 0 ? (
+                                                                                                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[11px] flex items-center justify-center">
+                                                                                                        {unreadCount > 99
+                                                                                                                ? "99+"
+                                                                                                                : unreadCount}
+                                                                                                </span>
+                                                                                        ) : null}
                                                                                 </div>
+                                                                                {lastMessagePreview?.text ? (
+                                                                                        <span className="text-[12px] text-white/80 truncate max-w-[160px]">
+                                                                                                {lastMessagePreview.senderName
+                                                                                                        ? `${lastMessagePreview.senderName}: `
+                                                                                                        : ""}
+                                                                                                {lastMessagePreview.text}
+                                                                                        </span>
+                                                                                ) : null}
                                                                         </div>
                                                                 </Link>
-                                                        ))}
+                                                                );
+                                                        })}
                                                 </div>
                                         </div>
 

@@ -7,6 +7,11 @@ import { PropagateLoader } from "react-spinners";
 import { get_category } from "../../store/Reducers/categoryReducer";
 import { add_product, messageClear } from "../../store/Reducers/productReducer";
 import { overrideStyle } from "../../utils/utils";
+
+const IMAGE_ACCEPT = "image/*";
+
+const isImageFile = (file) => Boolean(file?.type?.startsWith("image/"));
+
 const AddProduct = () => {
         const dispatch = useDispatch();
         useEffect(() => {
@@ -41,25 +46,34 @@ const AddProduct = () => {
 
         const imageHandle = (e) => {
                 const files = e.target.files;
-                const length = files.length;
+                if (!files?.length) return;
 
-                if (length > 0) {
-                        setImages([...images, ...files]);
+                const nextFiles = [];
+                const nextUrls = [];
 
-                        let imageUrl = [];
-
-                        for (let i = 0; i < length; i++) {
-                                imageUrl.push({ url: URL.createObjectURL(files[i]) });
+                for (let i = 0; i < files.length; i++) {
+                        const f = files[i];
+                        if (!isImageFile(f)) {
+                                toast.error(`"${f.name}" không phải file ảnh`);
+                                continue;
                         }
-
-                        setImageShow([...imageShow, ...imageUrl]);
+                        nextFiles.push(f);
+                        nextUrls.push({ url: URL.createObjectURL(f) });
                 }
 
-                // console.log(imageShow);
+                if (nextFiles.length > 0) {
+                        setImages([...images, ...nextFiles]);
+                        setImageShow([...imageShow, ...nextUrls]);
+                }
+                e.target.value = "";
         };
 
         const changeImage = (file, idx) => {
                 if (!file) return;
+                if (!isImageFile(file)) {
+                        toast.error(`"${file.name}" không phải file ảnh`);
+                        return;
+                }
                 const newImageShow = [...imageShow];
                 const newImages = [...images];
                 newImageShow[idx] = { url: URL.createObjectURL(file) };
@@ -315,6 +329,7 @@ const AddProduct = () => {
                                                                                         </label>
                                                                                         <input
                                                                                                 type="file"
+                                                                                                accept={IMAGE_ACCEPT}
                                                                                                 id={idx}
                                                                                                 className="hidden"
                                                                                                 onChange={(e) => {
@@ -352,6 +367,7 @@ const AddProduct = () => {
                                                                         type="file"
                                                                         id="image"
                                                                         name="image"
+                                                                        accept={IMAGE_ACCEPT}
                                                                         multiple
                                                                         onChange={imageHandle}
                                                                         className="hidden"

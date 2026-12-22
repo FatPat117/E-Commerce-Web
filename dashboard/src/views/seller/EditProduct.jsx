@@ -18,7 +18,6 @@ const EditProduct = () => {
         const [allCategory, setAllCategory] = useState([]);
         const [searchValue, setSearchValue] = useState("");
         const [category, setCategory] = useState("");
-        const [images, setImages] = useState([]);
         const [imageShow, setImageShow] = useState([]);
 
         const [state, setState] = useState({
@@ -86,7 +85,6 @@ const EditProduct = () => {
                 setAllCategory(categories);
                 setCategory(categories[0]?.name);
                 setImageShow(product?.images);
-                setImages(product?.images);
         }, [categories, product]);
 
         useEffect(() => {

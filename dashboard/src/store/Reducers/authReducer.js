@@ -2,6 +2,10 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { jwtDecode } from "jwt-decode";
 import api from "../../api/api";
 
+const getErrorMessage = (err, fallbackMessage = "Request failed") => {
+        return err?.response?.data?.message || err?.message || fallbackMessage;
+};
+
 // Admin login
 export const admin_login = createAsyncThunk("auth/admin_login", async (data, { rejectWithValue, fulfillWithValue }) => {
         try {
@@ -13,8 +17,7 @@ export const admin_login = createAsyncThunk("auth/admin_login", async (data, { r
 
                 return fulfillWithValue(response.data); // trả về data
         } catch (err) {
-                // console.log(err.response.data.message);
-                return rejectWithValue(err.response.data.message); // trả về message
+                return rejectWithValue(getErrorMessage(err, "Admin login failed"));
         }
 });
 
@@ -33,8 +36,7 @@ export const seller_register = createAsyncThunk(
 
                         return fulfillWithValue(response.data); // trả về data
                 } catch (err) {
-                        // console.log(err.response.data.message);
-                        return rejectWithValue(err.response.data.message); // trả về message
+                        return rejectWithValue(getErrorMessage(err, "Seller register failed"));
                 }
         }
 );
@@ -53,8 +55,7 @@ export const seller_login = createAsyncThunk(
 
                         return fulfillWithValue(response.data); // trả về data
                 } catch (err) {
-                        // console.log(err.response.data.message);
-                        return rejectWithValue(err.response.data.message); // trả về message
+                        return rejectWithValue(getErrorMessage(err, "Seller login failed"));
                 }
         }
 );
@@ -70,8 +71,7 @@ export const get_user_info = createAsyncThunk(
 
                         return fulfillWithValue(response.data); // trả về data
                 } catch (err) {
-                        // console.log(err.response.data.message);
-                        return rejectWithValue(err.response.data.message); // trả về message
+                        return rejectWithValue(getErrorMessage(err, "Failed to get user info"));
                 }
         }
 );
@@ -90,8 +90,7 @@ export const profile_image_upload = createAsyncThunk(
                         // console.log(response.data);
                         return fulfillWithValue(response.data); // trả về data
                 } catch (err) {
-                        // console.log(err.response.data.message);
-                        return rejectWithValue(err.response.data.message); // trả về message
+                        return rejectWithValue(getErrorMessage(err, "Profile image upload failed"));
                 }
         }
 );
@@ -107,8 +106,7 @@ export const profile_info_update = createAsyncThunk(
                         // console.log(response.data);
                         return fulfillWithValue(response.data); // trả về data
                 } catch (err) {
-                        // console.log(err.response.data.message);
-                        return rejectWithValue(err.response.data.message); // trả về message
+                        return rejectWithValue(getErrorMessage(err, "Profile update failed"));
                 }
         }
 );
@@ -118,20 +116,29 @@ export const logout = createAsyncThunk(
         "auth/logout",
         async ({ navigate, role }, { rejectWithValue, fulfillWithValue }) => {
                 try {
-                        const response = await api.post("/auth/logout", {
-                                withCredentials: true,
-                        });
-                        // console.log(response.data);
+                        const response = await api.post(
+                                "/auth/logout",
+                                {},
+                                {
+                                        withCredentials: true,
+                                }
+                        );
                         localStorage.removeItem("accessToken");
-                        if (role == "admin") {
+                        if (role === "admin") {
                                 navigate("/admin/login");
                         } else {
                                 navigate("/login");
                         }
-                        return fulfillWithValue(response.data); // trả về data
+                        return fulfillWithValue(response.data);
                 } catch (err) {
-                        // console.log(err.response.data.message);
-                        return rejectWithValue(err.response.data.message); // trả về message
+                        // Logout local state even when token/cookie is expired on server.
+                        localStorage.removeItem("accessToken");
+                        if (role === "admin") {
+                                navigate("/admin/login");
+                        } else {
+                                navigate("/login");
+                        }
+                        return rejectWithValue(err?.response?.data?.message || "Logout failed");
                 }
         }
 );
@@ -147,7 +154,7 @@ export const change_password = createAsyncThunk(
                         // console.log(response.data);
                         return fulfillWithValue(response.data);
                 } catch (err) {
-                        return rejectWithValue(err.response.data.message);
+                        return rejectWithValue(getErrorMessage(err, "Change password failed"));
                 }
         }
 );
@@ -163,6 +170,18 @@ const returnRole = (token) => {
 
                 return decodedToken.data.role;
         } else {
+                return null;
+        }
+};
+
+/** Tránh ghi userInfo từ response get-user cũ (hoàn thành sau khi đã đổi tài khoản / token). */
+const getUserIdFromToken = (token) => {
+        if (!token) return null;
+        try {
+                const decoded = jwtDecode(token);
+                const id = decoded?.data?._id;
+                return id != null ? String(id) : null;
+        } catch {
                 return null;
         }
 };
@@ -188,6 +207,7 @@ export const authReducer = createSlice({
                 // Admin_login
                 builder.addCase(admin_login.pending, (state) => {
                         state.loader = true;
+                        state.userInfo = null;
                 });
                 builder.addCase(admin_login.fulfilled, (state, action) => {
                         state.loader = false;
@@ -221,6 +241,7 @@ export const authReducer = createSlice({
                 // Seller login
                 builder.addCase(seller_login.pending, (state) => {
                         state.loader = true;
+                        state.userInfo = null;
                 });
                 builder.addCase(seller_login.fulfilled, (state, action) => {
                         state.loader = false;
@@ -240,7 +261,12 @@ export const authReducer = createSlice({
                 });
                 builder.addCase(get_user_info.fulfilled, (state, action) => {
                         state.loader = false;
-                        state.userInfo = action.payload.data;
+                        if (!state.token) return;
+                        const tokenId = getUserIdFromToken(state.token);
+                        const payloadUser = action.payload?.data;
+                        const resId = payloadUser?._id != null ? String(payloadUser._id) : null;
+                        if (tokenId && resId && tokenId !== resId) return;
+                        state.userInfo = payloadUser;
                         state.successMessage = action.payload.message;
                         state.errorMessage = "";
                 });
@@ -288,6 +314,27 @@ export const authReducer = createSlice({
                 builder.addCase(change_password.rejected, (state, action) => {
                         state.loader = false;
                         state.errorMessage = action.payload;
+                });
+
+                // Logout
+                builder.addCase(logout.pending, (state) => {
+                        state.loader = true;
+                });
+                builder.addCase(logout.fulfilled, (state, action) => {
+                        state.loader = false;
+                        state.token = null;
+                        state.role = null;
+                        state.userInfo = null;
+                        state.errorMessage = "";
+                        state.successMessage = action.payload?.message || "Logout successful";
+                });
+                builder.addCase(logout.rejected, (state, action) => {
+                        state.loader = false;
+                        state.token = null;
+                        state.role = null;
+                        state.userInfo = null;
+                        state.successMessage = "";
+                        state.errorMessage = action.payload || "";
                 });
         },
 });

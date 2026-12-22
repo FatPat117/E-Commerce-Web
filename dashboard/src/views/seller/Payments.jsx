@@ -1,10 +1,15 @@
 import moment from "moment";
-import React, { forwardRef, useEffect, useState } from "react";
+import React, { forwardRef, useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import { MdCurrencyExchange } from "react-icons/md";
 import { useDispatch, useSelector } from "react-redux";
 import { FixedSizeList as List } from "react-window";
-import { get_seller_payment_details, messageClear, send_withdraw_request } from "../../store/Reducers/paymentReducer";
+import {
+        get_seller_payment_details,
+        markSellerPaymentCompletionsSeen,
+        messageClear,
+        send_withdraw_request,
+} from "../../store/Reducers/paymentReducer";
 function handleOnWheel({ deltaY }) {
         console.log(deltaY);
 }
@@ -25,13 +30,37 @@ const Payments = () => {
                 loader,
                 successMessage,
                 errorMessage,
+                unseenCompletedWithdrawCount,
+                latestUnseenCompleted,
         } = useSelector((state) => state.payment);
 
         const [amount, setAmount] = useState(0);
+        const toastUnseenRef = useRef(false);
 
         useEffect(() => {
+                if (!userInfo?._id) return;
                 dispatch(get_seller_payment_details(userInfo?._id));
-        }, [userInfo?._id]);
+        }, [dispatch, userInfo?._id]);
+
+        /* Chỉ đánh dấu đã xem khi rời trang Payments — tránh xóa badge ngay lần đầu vào */
+        useEffect(() => {
+                if (!userInfo?._id) return;
+                return () => {
+                        dispatch(markSellerPaymentCompletionsSeen(userInfo._id));
+                };
+        }, [dispatch, userInfo?._id]);
+
+        useEffect(() => {
+                if (loader || unseenCompletedWithdrawCount <= 0) return;
+                if (toastUnseenRef.current) return;
+                toastUnseenRef.current = true;
+                const n = latestUnseenCompleted?.amount;
+                toast.success(
+                        n != null
+                                ? `Có ${unseenCompletedWithdrawCount} yêu cầu rút tiền đã được admin duyệt (ví dụ $${n}).`
+                                : `Có ${unseenCompletedWithdrawCount} yêu cầu rút tiền đã được admin duyệt.`
+                );
+        }, [loader, unseenCompletedWithdrawCount, latestUnseenCompleted?.amount]);
 
         const sendRequest = (e) => {
                 e.preventDefault();
@@ -55,7 +84,7 @@ const Payments = () => {
                         toast.error(errorMessage);
                         dispatch(messageClear());
                 }
-        }, [successMessage, errorMessage]);
+        }, [successMessage, errorMessage, dispatch]);
 
         const PendingRow = ({ index, style }) => {
                 return (
@@ -92,6 +121,21 @@ const Payments = () => {
         };
         return (
                 <div className="px-2 md:px-7 py-5">
+                        {unseenCompletedWithdrawCount > 0 ? (
+                                <div
+                                        className="mb-4 flex items-center gap-3 rounded-lg border border-emerald-500/40 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+                                        role="status"
+                                >
+                                        <span className="text-lg" aria-hidden>
+                                                💰
+                                        </span>
+                                        <p className="font-medium">
+                                                {unseenCompletedWithdrawCount === 1
+                                                        ? `Yêu cầu rút $${latestUnseenCompleted?.amount ?? ""} đã được admin chấp nhận.`
+                                                        : `${unseenCompletedWithdrawCount} yêu cầu rút tiền đã được admin chấp nhận — xem danh sách “Success Withdraw” bên dưới.`}
+                                        </p>
+                                </div>
+                        ) : null}
                         {/* First Part: Total Sales, Products, Sellers, Orders */}
                         <div className="w-full grid grid-cols-1 sm:grid-cols-2  lg:grid-cols-4  gap-7 wrap">
                                 {/* Total Sales */}
@@ -166,7 +210,7 @@ const Payments = () => {
                                                                 {/* button */}
                                                                 <div className=" text-center rounded-lg px-10 py-3  bg-red-500 w-[20%]  hover:shadow-red-500/50 hover:shadow-md hover:bg-red-400 transition-colors duration-300 text-white cursor-pointer ">
                                                                         <button
-                                                                                disable={loader}
+                                                                                disabled={loader}
                                                                                 className="cursor-pointer"
                                                                         >
                                                                                 {loader ? "Loading..." : "Submit"}

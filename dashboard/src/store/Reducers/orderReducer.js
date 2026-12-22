@@ -61,6 +61,9 @@ export const get_seller_orders = createAsyncThunk(
         "order/get_seller_orders",
         async ({ perPage, page, searchValue, sellerId }, { fulfillWithValue, rejectWithValue }) => {
                 try {
+                        if (!sellerId) {
+                                return rejectWithValue("Seller not found");
+                        }
                         const response = await api.get(
                                 `/order/seller/orders/${sellerId}?perPage=${perPage}&page=${page}&searchValue=${searchValue}`,
                                 {

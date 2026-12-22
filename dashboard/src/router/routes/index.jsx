@@ -3,7 +3,7 @@ import { privateRoutes } from "./privateRoutes";
 import ProtectedRoute from "./ProtectedRoute";
 
 export const getRoutes = () => {
-        privateRoutes.map((route, idx) => {
+        privateRoutes.forEach((route) => {
                 // console.log(route);
                 route.element = <ProtectedRoute route={route}>{route.element}</ProtectedRoute>;
         });

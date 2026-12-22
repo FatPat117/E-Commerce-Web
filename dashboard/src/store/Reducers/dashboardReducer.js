@@ -45,6 +45,7 @@ const dashboardReducer = createSlice({
                 totalPendingOrder: 0,
                 totalSeller: 0,
                 recentOrders: [],
+                activity: [],
                 recentMessages: [],
         },
         reducers: {
@@ -65,6 +66,7 @@ const dashboardReducer = createSlice({
                         state.totalProduct = action.payload.data.totalProduct;
                         state.totalSeller = action.payload.data.totalSeller;
                         state.recentOrders = action.payload.data.recentOrders;
+                        state.activity = action.payload.data.activity || [];
                         state.recentMessages = action.payload.data.messages;
                 });
                 builder.addCase(get_admin_dashboard_data.rejected, (state, action) => {
@@ -83,6 +85,7 @@ const dashboardReducer = createSlice({
                         state.totalProduct = action.payload.data.totalProduct;
                         state.totalPendingOrder = action.payload.data.totalPendingOrder;
                         state.recentOrders = action.payload.data.recentOrders;
+                        state.activity = action.payload.data.activity || [];
                         state.recentMessages = action.payload.data.messages;
                 });
                 builder.addCase(get_seller_dashboard_data.rejected, (state, action) => {

@@ -5,7 +5,7 @@ import { get_user_info } from "../../store/Reducers/authReducer";
 
 const ProtectedRoute = ({ route, children }) => {
         const dispatch = useDispatch();
-        const { role, userInfo, token, loader } = useSelector((state) => state.auth);
+        const { userInfo, token } = useSelector((state) => state.auth);
 
         useEffect(() => {
                 if (token && !userInfo) {
@@ -35,7 +35,10 @@ const ProtectedRoute = ({ route, children }) => {
 
         // 5) SELLER
         if (userInfo.role === "seller") {
-                if (route?.visibility?.includes(userInfo.status)) {
+                if (
+                        route?.visibility?.includes(userInfo.role) ||
+                        route?.visibility?.includes(userInfo.status)
+                ) {
                         return <Suspense fallback={null}>{children}</Suspense>;
                 }
                 if (route?.status && route.status === userInfo.status) {

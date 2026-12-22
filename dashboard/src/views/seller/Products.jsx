@@ -3,12 +3,13 @@ import { FaEdit, FaEye, FaTrash } from "react-icons/fa";
 import { LuImageMinus } from "react-icons/lu";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import { get_products } from "../../store/Reducers/productReducer";
+import { toast } from "react-hot-toast";
+import { delete_product, get_products, messageClear } from "../../store/Reducers/productReducer";
 import Search from "../components/Search";
 import Pagination from "../Pagination";
 const Products = () => {
         const dispatch = useDispatch();
-        const { products, totalProduct } = useSelector((state) => state.product);
+        const { products, totalProduct, successMessage, errorMessage } = useSelector((state) => state.product);
 
         const [perPage, setPerPage] = useState(5);
         const [searchValue, setSearchValue] = useState("");
@@ -22,6 +23,36 @@ const Products = () => {
                 };
                 dispatch(get_products(obj));
         }, [dispatch, perPage, searchValue, currentPage]);
+
+        useEffect(() => {
+                if (successMessage) {
+                        toast.success(successMessage);
+                        dispatch(messageClear());
+                }
+                if (errorMessage) {
+                        toast.error(errorMessage);
+                        dispatch(messageClear());
+                }
+        }, [successMessage, errorMessage, dispatch]);
+
+        const handleDelete = async (productId, name) => {
+                if (!window.confirm(`Xóa sản phẩm "${name}"?`)) return;
+                try {
+                        await dispatch(delete_product(productId)).unwrap();
+                        const query = {
+                                perPage: parseInt(perPage, 10),
+                                searchValue,
+                                page: parseInt(currentPage, 10),
+                        };
+                        const res = await dispatch(get_products(query)).unwrap();
+                        const rows = res?.data?.products ?? [];
+                        if (rows.length === 0 && currentPage > 1) {
+                                setCurrentPage((p) => Math.max(1, p - 1));
+                        }
+                } catch {
+                        /* lỗi đã vào Redux + toast qua useEffect */
+                }
+        };
         return (
                 <div className="px-2 lg:px-7 pt-5">
                         <h1 className="text-[#000000] text-xl font-bold">All Products</h1>
@@ -36,7 +67,7 @@ const Products = () => {
 
                                 {/* Table */}
                                 <div className="relative overflow-x-auto mt-5">
-                                        <table className="w-full text-sm text-left text-[#d0d2d6]  ">
+                                        <table className="seller-products w-full text-sm text-left text-[#d0d2d6]  ">
                                                 <thead className="border-b border-slate-700 uppercase text-[#d0d2d6] ">
                                                         <tr>
                                                                 <th scope="col" className="py-3 px-4">
@@ -70,9 +101,10 @@ const Products = () => {
                                                 </thead>
                                                 {/* <tbody className="text-center"> */}
                                                 <tbody className="">
-                                                        {products?.map((data, idx) => {
+                                                        {products?.filter(Boolean).map((data, idx) => {
+                                                                const thumb = data?.images?.[0];
                                                                 return (
-                                                                        <tr key={idx} className="border-b">
+                                                                        <tr key={data._id || idx} className="border-b">
                                                                                 <td
                                                                                         scope="row"
                                                                                         className="py-2 px-4 font-medium whitespace-nowrap"
@@ -84,8 +116,11 @@ const Products = () => {
                                                                                         className="py-2 px-4 font-medium whitespace-nowrap"
                                                                                 >
                                                                                         <img
-                                                                                                src={data.images[0]}
-                                                                                                alt="category-image"
+                                                                                                src={
+                                                                                                        thumb ||
+                                                                                                        "/images/user.png"
+                                                                                                }
+                                                                                                alt=""
                                                                                                 className="w-[45px] h-[45px] object-cover"
                                                                                         />
                                                                                 </td>
@@ -93,8 +128,7 @@ const Products = () => {
                                                                                         scope="row"
                                                                                         className="py-2 px-4 font-medium whitespace-nowrap"
                                                                                 >
-                                                                                        {data?.name?.slice(0, 15) +
-                                                                                                "..."}
+                                                                                        {data?.name}
                                                                                 </td>
                                                                                 <td
                                                                                         scope="row"
@@ -119,7 +153,7 @@ const Products = () => {
                                                                                         className="py-2 px-4 font-medium whitespace-nowrap"
                                                                                 >
                                                                                         {data.discount === 0 ? (
-                                                                                                <span>NO DISCOUNT</span>
+                                                                                                <span>—</span>
                                                                                         ) : (
                                                                                                 <span>
                                                                                                         {data.discount}%
@@ -142,22 +176,36 @@ const Products = () => {
                                                                                                         to={`/seller/dashboard/edit-product/${data._id}`}
                                                                                                         className="p-[8px]  bg-yellow-500 rounded-md hover:shadow-lg hover:shadow-yellow-500/50"
                                                                                                 >
-                                                                                                        <FaEdit />
+                                                                                                        <FaEdit aria-label="Edit product" />
                                                                                                 </Link>
 
                                                                                                 <Link
                                                                                                         to={`/seller/dashboard/add-banner/${data._id}`}
                                                                                                         className="p-[8px]  bg-sky-500 rounded-md hover:shadow-lg hover:shadow-yellow-500/50"
                                                                                                 >
-                                                                                                        <LuImageMinus />
+                                                                                                        <LuImageMinus aria-label="Product banner" />
                                                                                                 </Link>
 
-                                                                                                <Link className="p-[8px]  bg-green-500 rounded-md hover:shadow-lg hover:shadow-green-500/50">
-                                                                                                        <FaEye />
+                                                                                                <Link
+                                                                                                        to={`/seller/dashboard/edit-product/${data._id}`}
+                                                                                                        title="Xem / chỉnh sửa"
+                                                                                                        className="p-[8px]  bg-green-500 rounded-md hover:shadow-lg hover:shadow-green-500/50"
+                                                                                                >
+                                                                                                        <FaEye aria-label="View details" />
                                                                                                 </Link>
-                                                                                                <Link className="p-[8px]  bg-red-500 rounded-md hover:shadow-lg hover:shadow-red-500/50">
+                                                                                                <button
+                                                                                                        type="button"
+                                                                                                        title="Xóa"
+                                                                                                        onClick={() =>
+                                                                                                                handleDelete(
+                                                                                                                        data._id,
+                                                                                                                        data?.name || ""
+                                                                                                                )
+                                                                                                        }
+                                                                                                        className="p-[8px]  bg-red-500 rounded-md hover:shadow-lg hover:shadow-red-500/50"
+                                                                                                >
                                                                                                         <FaTrash />
-                                                                                                </Link>
+                                                                                                </button>
                                                                                         </div>
                                                                                 </td>
                                                                         </tr>

@@ -7,19 +7,22 @@ import store from "./store";
 const App = lazy(() => import("./App.jsx"));
 createRoot(document.getElementById("root")).render(
         <StrictMode>
-                <Suspense fallback={<div>Loading...</div>}>
-                        <Provider store={store}>
+                <Provider store={store}>
+                        <Toaster
+                                position="top-right"
+                                gutter={8}
+                                containerStyle={{ zIndex: 99999 }}
+                                toastOptions={{
+                                        duration: 3000,
+                                        style: {
+                                                background: "#283046",
+                                                color: "#ffffff",
+                                        },
+                                }}
+                        />
+                        <Suspense fallback={<div>Loading...</div>}>
                                 <App />
-                                <Toaster
-                                        toastOptions={{
-                                                position: "top-right",
-                                                style: {
-                                                        background: "#283046",
-                                                        color: "#ffffff",
-                                                },
-                                        }}
-                                />
-                        </Provider>
-                </Suspense>
+                        </Suspense>
+                </Provider>
         </StrictMode>
 );

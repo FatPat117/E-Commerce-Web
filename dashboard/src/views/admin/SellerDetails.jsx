@@ -3,6 +3,7 @@ import { toast } from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 
+import { fetchAdminBadgeCounts } from "../../store/Reducers/adminBadgeReducer";
 import { get_seller, messageClear, seller_status_update } from "../../store/Reducers/sellerReducer";
 const SellerDetails = () => {
         const { sellerId } = useParams();
@@ -28,12 +29,13 @@ const SellerDetails = () => {
                 if (successMessage) {
                         toast.success(successMessage);
                         dispatch(messageClear());
+                        dispatch(fetchAdminBadgeCounts());
                 }
                 if (errorMessage) {
                         toast.error(errorMessage);
                         dispatch(messageClear());
                 }
-        }, [successMessage, errorMessage]);
+        }, [successMessage, errorMessage, dispatch]);
 
         useEffect(() => {
                 if (seller) {

@@ -1,3 +1,4 @@
+import { FiShoppingBag } from "react-icons/fi";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { FaEye, FaEyeSlash, FaFacebook, FaGoogle } from "react-icons/fa";
@@ -42,18 +43,13 @@ const Register = () => {
                 }
         }, [successMessage, errorMessage]);
         return (
-                <div className="min-w-screen min-h-screen bg-[#cdcae9] flex justify-center items-center ">
+                <div className="auth-shell min-h-screen flex justify-center items-center ">
                         <div className="w-[450px] text-white p-2 py-10 relative">
                                 <div className="bg-[#6f68d1] p-5 rounded-md h-full">
-                                        <h2 className="text-xl md:text-3xl mb-3 font-bold text-center">
-                                                Welcome to Ecommerce
-                                        </h2>
+                                        <div className="auth-brand"><FiShoppingBag />EasyShop</div>
+                                <h2 className="text-2xl font-bold mb-6">Create a seller account</h2>
 
-                                        <p className="text-md text-center mb-5 font-medium">
-                                                Please register your account
-                                        </p>
-
-                                        {/* Form */}
+                                {/* Form */}
                                         <form className="flex flex-col gap-x-5 gap-y-4" onSubmit={handleSubmit}>
                                                 {/* Name */}
                                                 <div className="flex flex-col w-full gap-1 ">

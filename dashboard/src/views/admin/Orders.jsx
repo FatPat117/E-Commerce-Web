@@ -14,16 +14,17 @@ const Orders = () => {
 
         useEffect(() => {
                 dispatch(get_admin_orders({ perPage: parseInt(perPage), page: parseInt(currentPage), searchValue }));
-        }, [perPage, currentPage, searchValue]);
+        }, [perPage, currentPage, searchValue, dispatch]);
 
         return (
                 <div className="px-2 lg:px-7 pt-5">
-                        <div className="w-full p-4 bg-[#6a5fdf] rounded-md ">
+                        <h1 className="mb-4">Orders</h1>
+                        <div className="panel">
                                 {/* Select and Search field */}
                                 <div className="flex justify-between items-center">
                                         <select
                                                 onChange={(e) => setPerPage(parseInt(e.target.value))}
-                                                name=""
+                                                aria-label="Orders per page"
                                                 id=""
                                                 value={perPage}
                                                 className="px-4 py-2 focus:border-indigo-500 hover:border-indigo-500 outline-none bg-[#6a5fdf] border-2 border-slate-700 rounded-lg text-[#d0d2d6] overflow-hidden cursor-pointer"
@@ -37,105 +38,40 @@ const Orders = () => {
                                                 value={searchValue}
                                                 onChange={(e) => setSearchValue(e.target.value)}
                                                 type="text"
-                                                placeholder="search"
+                                                aria-label="Search orders" placeholder="Search orders…"
                                                 className="px-4 py-2 focus:outline-none focus:border-indigo-500 focus:bg-slate-900/50 border-slate-900 border-2 rounded-md text-[#d0d2d6] overflow-hidden cursor-pointer outline-none"
                                         />
                                 </div>
 
-                                {/* Table */}
-                                <div className="relative mt-5 overflow-x-auto">
-                                        <div className="w-full text-sm text-left text-[#d0d2d6]">
-                                                <div className="text-sm text-[#d0d2d6] uppercase border-b border-slate-700">
-                                                        <div className="flex justify-between items-center">
-                                                                <div className="py-3 w-[25%] font-bold text-md">
-                                                                        Order id
-                                                                </div>
-                                                                <div className="py-3 w-[13%] font-bold text-md">
-                                                                        Price
-                                                                </div>
-                                                                <div className="py-3 w-[18%] font-bold text-md">
-                                                                        Payment Status
-                                                                </div>
-                                                                <div className="py-3 w-[18%] font-bold">
-                                                                        Order Status
-                                                                </div>
-                                                                <div className="py-3 w-[18%] font-bold text-md">
-                                                                        Action
-                                                                </div>
-                                                                <div className="py-3 w-[8%] font-bold flex items-center gap-2">
-                                                                        <BsArrowDownSquare size={20} /> sellers
-                                                                </div>
-                                                        </div>
-                                                </div>
-
-                                                {/* Items */}
-                                                {myOrders?.map((data, idx) => (
-                                                        <div key={idx} className="text-[#d0d2d6]  ">
-                                                                <div className="flex justify-between items-start border-b border-slate-700">
-                                                                        <div className="py-3 w-[25%] font-medium text-sm whitespace-nowrap">
-                                                                                #{data?._id}
-                                                                        </div>
-                                                                        <div className="py-3 w-[13%] font-medium text-sm whitespace-nowrap">
-                                                                                ${data?.price}
-                                                                        </div>
-                                                                        <div className="py-3 w-[18%] font-medium text-sm whitespace-nowrap">
-                                                                                {data?.paymentStatus}
-                                                                        </div>
-                                                                        <div className="py-3 w-[18%] font-medium text-sm whitespace-nowrap">
-                                                                                {data?.deliveryStatus}
-                                                                        </div>
-                                                                        <div className="py-3 w-[18%] font-medium text-sm whitespace-nowrap">
-                                                                                <Link
-                                                                                        to={`/admin/dashboard/order/details/${data?._id}`}
-                                                                                >
-                                                                                        View
-                                                                                </Link>
-                                                                        </div>
-                                                                        <div
-                                                                                onClick={() => setShowOrders(data?._id)}
-                                                                                className="py-3 w-[8%] font-medium text-sm whitespace-nowrap flex items-center gap-2"
-                                                                        >
-                                                                                <BsArrowDownSquare size={20} /> Sellers
-                                                                        </div>
-                                                                </div>
-
-                                                                {/* The same orders from a OrderId */}
-                                                                <div
-                                                                        className={
-                                                                                showOrders === data?._id
-                                                                                        ? "block border-b border-slate-700 bg-[#8288ed]"
-                                                                                        : "hidden"
-                                                                        }
-                                                                >
-                                                                        {data?.order?.map((o, idx) => {
-                                                                                return (
-                                                                                        <div
-                                                                                                key={idx}
-                                                                                                className="flex justify-start items-start border-b border-slate-700"
-                                                                                        >
-                                                                                                <div className="py-3 w-[25%] font-medium text-sm whitespace-nowrap pl-3">
-                                                                                                        #{o?._id}
-                                                                                                </div>
-                                                                                                <div className="py-3 w-[13%] font-medium text-sm whitespace-nowrap">
-                                                                                                        ${o?.price}
-                                                                                                </div>
-                                                                                                <div className="py-3 w-[18%] font-medium text-sm whitespace-nowrap">
-                                                                                                        {
-                                                                                                                o?.paymentStatus
-                                                                                                        }
-                                                                                                </div>
-                                                                                                <div className="py-3 w-[18%] font-medium text-sm whitespace-nowrap">
-                                                                                                        {
-                                                                                                                o?.deliveryStatus
-                                                                                                        }
-                                                                                                </div>
-                                                                                        </div>
-                                                                                );
-                                                                        })}
-                                                                </div>
-                                                        </div>
-                                                ))}
+                                <div className="order-records mt-5">
+                                        <div className="record-labels">
+                                                <span>Order ID</span><span>Amount</span><span>Payment</span>
+                                                <span>Delivery</span><span>Details</span><span>Sellers</span>
                                         </div>
+                                        {myOrders?.map(order => (
+                                                <div key={order._id}>
+                                                        <div className="order-record">
+                                                                <strong>#{order._id}</strong>
+                                                                <span>${order.price}</span>
+                                                                <span className="payment-pill">{order.paymentStatus}</span>
+                                                                <span className="delivery-pill">{order.deliveryStatus}</span>
+                                                                <Link to={`/admin/dashboard/order/details/${order._id}`}>View</Link>
+                                                                <button aria-expanded={showOrders === order._id}
+                                                                        onClick={() => setShowOrders(showOrders === order._id ? false : order._id)}>
+                                                                        <BsArrowDownSquare /> Sellers
+                                                                </button>
+                                                        </div>
+                                                        {showOrders === order._id && order.order?.map(part => (
+                                                                <div key={part._id} className="order-record suborder">
+                                                                        <strong>#{part._id}</strong>
+                                                                        <span>${part.price}</span>
+                                                                        <span className="payment-pill">{part.paymentStatus}</span>
+                                                                        <span className="delivery-pill">{part.deliveryStatus}</span>
+                                                                </div>
+                                                        ))}
+                                                </div>
+                                        ))}
+                                        {!myOrders?.length && <p className="py-8 text-center">No orders found</p>}
                                 </div>
 
                                 {/* Pagination */}

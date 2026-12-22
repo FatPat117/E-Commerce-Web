@@ -90,6 +90,24 @@ export const update_product = createAsyncThunk(
         }
 );
 
+// delete product by id
+export const delete_product = createAsyncThunk(
+        "product/delete_product",
+        async (productId, { fulfillWithValue, rejectWithValue }) => {
+                try {
+                        const response = await api.delete(`/product/${productId}`, {
+                                withCredentials: true,
+                        });
+                        return fulfillWithValue({
+                                message: response.data.message,
+                                productId,
+                        });
+                } catch (error) {
+                        return rejectWithValue(error.response?.data?.message || "Delete failed");
+                }
+        }
+);
+
 // update product image by id
 export const product_image_update = createAsyncThunk(
         "product/product_image_update",
@@ -139,7 +157,13 @@ const productReducer = createSlice({
                 builder.addCase(add_product.fulfilled, (state, action) => {
                         state.loader = false;
                         state.successMessage = action.payload.message;
-                        state.products.push(action.payload.data.products);
+                        const created = action.payload.data;
+                        if (created?._id) {
+                                state.products = [
+                                        created,
+                                        ...state.products.filter((p) => p && p._id),
+                                ];
+                        }
                 });
                 builder.addCase(add_product.rejected, (state, action) => {
                         state.loader = false;
@@ -152,7 +176,8 @@ const productReducer = createSlice({
                 });
                 builder.addCase(get_products.fulfilled, (state, action) => {
                         state.loader = false;
-                        state.successMessage = action.payload.message;
+                        const msg = action.payload.message;
+                        if (msg) state.successMessage = msg;
                         state.totalProduct = action.payload.data.totalProduct;
                         state.products = action.payload.data.products;
                 });
@@ -214,6 +239,18 @@ const productReducer = createSlice({
                         state.product = action.payload.data.product;
                 });
                 builder.addCase(product_image_update.rejected, (state, action) => {
+                        state.loader = false;
+                        state.errorMessage = action.payload;
+                });
+
+                builder.addCase(delete_product.pending, (state) => {
+                        state.loader = true;
+                });
+                builder.addCase(delete_product.fulfilled, (state, action) => {
+                        state.loader = false;
+                        state.successMessage = action.payload.message;
+                });
+                builder.addCase(delete_product.rejected, (state, action) => {
                         state.loader = false;
                         state.errorMessage = action.payload;
                 });
