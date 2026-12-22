@@ -213,4 +213,27 @@ const product_image_update = asyncHandler(async (req, res, next) => {
 
         res.status(200).json(new ApiResponse(200, "Product image updated successfully", { product }));
 });
-export default { add_product, get_products, get_discount_products, get_product, update_product, product_image_update };
+
+const delete_product = asyncHandler(async (req, res) => {
+        const sellerId = req._id;
+        const { productId } = req.params;
+
+        const product = await Product.findById(productId);
+        if (!product) throw new ApiError(404, "Product not found");
+        if (String(product.sellerId) !== String(sellerId)) {
+                throw new ApiError(403, "You can only delete your own products");
+        }
+
+        await Product.findByIdAndDelete(productId);
+        res.status(200).json(new ApiResponse(200, "Product deleted successfully", { productId }));
+});
+
+export default {
+        add_product,
+        get_products,
+        get_discount_products,
+        get_product,
+        update_product,
+        product_image_update,
+        delete_product,
+};

@@ -8,6 +8,17 @@ import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import createToken from "../utils/tokenCreate.js";
+
+const getCookieOptions = () => {
+        const isProduction = process.env.MODE === "pro" || process.env.NODE_ENV === "production";
+        return {
+                httpOnly: true,
+                secure: isProduction,
+                sameSite: isProduction ? "none" : "lax",
+                expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        };
+};
+
 const admin_login = asyncHandler(async (req, res) => {
         const { email, password } = req.body;
 
@@ -31,12 +42,7 @@ const admin_login = asyncHandler(async (req, res) => {
         // Generate token
         const accessToken = createToken({ _id: admin._id, role: admin.role });
 
-        const cookieOptions = {
-                httpOnly: true,
-                secure: process.env.MODE == "pro",
-                sameSite: "none",
-                expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-        };
+        const cookieOptions = getCookieOptions();
 
         // Create response
         res.cookie("accessToken", accessToken, cookieOptions);
@@ -105,12 +111,7 @@ const seller_register = asyncHandler(async (req, res, next) => {
 
         // Create token
         const accessToken = createToken({ _id: newSeller._id, role: newSeller.role });
-        const cookieOptions = {
-                httpOnly: true,
-                secure: process.env.MODE == "pro",
-                sameSite: "none",
-                expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-        };
+        const cookieOptions = getCookieOptions();
 
         res.cookie("accessToken", accessToken, cookieOptions);
         res.status(201).json(new ApiResponse(201, "Seller registered successfully", { newSeller, token: accessToken }));
@@ -138,12 +139,7 @@ const seller_login = asyncHandler(async (req, res, next) => {
 
         // Generate token
         const accessToken = createToken({ _id: seller._id, role: seller.role });
-        const cookieOptions = {
-                httpOnly: true,
-                secure: process.env.MODE == "pro",
-                sameSite: "none",
-                expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-        };
+        const cookieOptions = getCookieOptions();
 
         res.cookie("accessToken", accessToken, cookieOptions);
         res.status(200).json(new ApiResponse(200, "Seller login successful", { token: accessToken }));
@@ -212,12 +208,7 @@ const profile_info_update = asyncHandler(async (req, res, next) => {
 });
 
 const logout = asyncHandler(async (req, res, next) => {
-        const cookieOptions = {
-                httpOnly: true,
-                secure: process.env.MODE === "pro",
-                sameSite: "none",
-                expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-        };
+        const cookieOptions = getCookieOptions();
         res.clearCookie("accessToken", cookieOptions);
         res.status(200).json(new ApiResponse(200, "Logout successful"));
 });

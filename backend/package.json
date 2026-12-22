@@ -7,7 +7,8 @@
         },
         "scripts": {
                 "start": "nodemon server.js",
-                "server": "node server.js"
+                "server": "node server.js",
+                "seed:reviews": "node scripts/seedProductReviews.js"
         },
         "type": "module",
         "author": "",
@@ -22,6 +23,7 @@
                 "dotenv": "^17.2.1",
                 "express": "^5.1.0",
                 "formidable": "^3.5.4",
+                "google-auth-library": "^10.6.2",
                 "jsonwebtoken": "^9.0.2",
                 "moment": "^2.30.1",
                 "mongoose": "^8.17.0",

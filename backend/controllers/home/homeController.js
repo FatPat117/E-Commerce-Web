@@ -8,6 +8,27 @@ import ApiError from "../../utils/ApiError.js";
 import ApiResponse from "../../utils/ApiResponse.js";
 import asyncHandler from "../../utils/asyncHandler.js";
 import QueryProducts from "../../utils/queryProducts.js";
+
+const attachReviewCount = async (productDoc) => {
+        if (!productDoc) return null;
+        const count = await Review.countDocuments({ productId: productDoc._id });
+        return { ...productDoc.toObject(), reviewCount: count };
+};
+
+const mergeReviewCountsFromIds = async (docs) => {
+        if (!docs?.length) return [];
+        const ids = docs.map((p) => p._id);
+        const agg = await Review.aggregate([
+                { $match: { productId: { $in: ids } } },
+                { $group: { _id: "$productId", count: { $sum: 1 } } },
+        ]);
+        const map = Object.fromEntries(agg.map((a) => [a._id.toString(), a.count]));
+        return docs.map((p) => ({
+                ...p.toObject(),
+                reviewCount: map[p._id.toString()] || 0,
+        }));
+};
+
 const formateProduct = (products) => {
         const productArray = [];
         let i = 0;
@@ -35,14 +56,28 @@ const get_categories = asyncHandler(async (req, res, next) => {
 });
 
 const get_products = asyncHandler(async (req, res, next) => {
-        const products = await Product.find({}).limit(12).sort({ createdAt: -1 });
+        const productsRaw = await Product.find({}).limit(12).sort({ createdAt: -1 });
         const allProductsLatest = await Product.find({}).limit(9).sort({ createdAt: -1 });
         const allProductsRating = await Product.find({}).limit(9).sort({ rating: -1 });
         const allProductsDiscount = await Product.find({}).limit(9).sort({ discount: -1 });
 
-        const latestProduct = formateProduct(allProductsLatest);
-        const ratingProduct = formateProduct(allProductsRating);
-        const discountProduct = formateProduct(allProductsDiscount);
+        const combined = [...productsRaw, ...allProductsLatest, ...allProductsRating, ...allProductsDiscount];
+        const uniqueIds = [...new Map(combined.map((p) => [p._id.toString(), p])).values()].map((p) => p._id);
+        const agg = await Review.aggregate([
+                { $match: { productId: { $in: uniqueIds } } },
+                { $group: { _id: "$productId", count: { $sum: 1 } } },
+        ]);
+        const countMap = Object.fromEntries(agg.map((a) => [a._id.toString(), a.count]));
+        const withCount = (docs) =>
+                docs.map((p) => ({
+                        ...p.toObject(),
+                        reviewCount: countMap[p._id.toString()] || 0,
+                }));
+
+        const products = withCount(productsRaw);
+        const latestProduct = formateProduct(withCount(allProductsLatest));
+        const ratingProduct = formateProduct(withCount(allProductsRating));
+        const discountProduct = formateProduct(withCount(allProductsDiscount));
 
         if (products) {
                 res.status(200).json(
@@ -64,8 +99,9 @@ const price_range_latest_product = asyncHandler(async (req, res, next) => {
                 high: 0,
         };
 
-        const products = await Product.find({}).limit(9).sort({ createdAt: -1 });
-        const latestProduct = formateProduct(products);
+        const productsDocs = await Product.find({}).limit(9).sort({ createdAt: -1 });
+        const productsMerged = await mergeReviewCountsFromIds(productsDocs);
+        const latestProduct = formateProduct(productsMerged);
 
         const priceProducts = await Product.find({}).sort({ price: 1 });
 
@@ -74,7 +110,7 @@ const price_range_latest_product = asyncHandler(async (req, res, next) => {
                 priceRange.high = priceProducts[priceProducts.length - 1].price;
         }
 
-        if (products) {
+        if (productsMerged) {
                 res.status(200).json(new ApiResponse(200, "", { priceRange, latestProduct }));
         } else {
                 next(new ApiError(404, "No products found"));
@@ -89,7 +125,7 @@ const query_products = asyncHandler(async (req, res, next) => {
         // const { category, rating, sortByPrice, lowPrice, highPrice, pageNumber } = req.query;
 
         const pros = await Product.find({}).sort({ createdAt: -1 });
-        const products = new QueryProducts(query, pros)
+        const productsFiltered = new QueryProducts(query, pros)
                 .categoryQuery()
                 .ratingQuery()
                 .priceQuery()
@@ -107,24 +143,32 @@ const query_products = asyncHandler(async (req, res, next) => {
                 .searchQuery()
                 .getTotalProducts();
 
+        const products = await mergeReviewCountsFromIds(productsFiltered);
+
         res.status(200).json(new ApiResponse(200, "", { products, totalProducts, perPage: parseInt(query.perPage) }));
 });
 
 const product_details = asyncHandler(async (req, res, next) => {
         const { slug } = req.params;
 
-        // find product by slug
-        const product = await Product.findOne({ slug });
-
-        // find related product by category
-        const relatedProduct = await Product.find({ category: product.category, _id: { $ne: product._id } }).limit(12);
-
-        // Find product from the same seller
-        const moreProducts = await Product.find({ sellerId: product.sellerId, _id: { $ne: product._id } }).limit(3);
-
-        if (!product) {
-                next(new ApiError(404, "Product not found"));
+        const productDoc = await Product.findOne({ slug });
+        if (!productDoc) {
+                return next(new ApiError(404, "Product not found"));
         }
+
+        const product = await attachReviewCount(productDoc);
+
+        const relatedDocs = await Product.find({
+                category: productDoc.category,
+                _id: { $ne: productDoc._id },
+        }).limit(12);
+        const moreDocs = await Product.find({
+                sellerId: productDoc.sellerId,
+                _id: { $ne: productDoc._id },
+        }).limit(3);
+
+        const relatedProduct = await mergeReviewCountsFromIds(relatedDocs);
+        const moreProducts = await mergeReviewCountsFromIds(moreDocs);
 
         res.status(200).json(new ApiResponse(200, "", { product, relatedProduct, moreProducts }));
 });
@@ -164,7 +208,11 @@ const customer_review = asyncHandler(async (req, res, next) => {
                 rate += reviews[i].rating;
         }
         rate = Math.round((rate / reviews.length).toFixed(2));
-        const product = await Product.findByIdAndUpdate(productId, { rating: rate }, { new: true });
+        const product = await Product.findByIdAndUpdate(
+                productId,
+                { rating: rate, reviewCount: reviews.length },
+                { new: true }
+        );
 
         res.status(200).json(new ApiResponse(200, "Review add successfully ", { product }));
 });

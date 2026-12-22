@@ -86,22 +86,41 @@ const io = new Server(server, {
                 credentials: true,
         },
 });
+app.set("io", io);
 
 let allCustomer = [];
 let allSeller = [];
 let admin = {};
 
 const addUser = (customerId, userInfo, socketId) => {
-        const checkUser = allCustomer.some((user) => user.customerId.toString() == customerId.toString());
-        if (!checkUser) {
+        const existingUserIndex = allCustomer.findIndex(
+                (user) => user.customerId.toString() == customerId.toString()
+        );
+
+        if (existingUserIndex !== -1) {
+                allCustomer[existingUserIndex] = {
+                        ...allCustomer[existingUserIndex],
+                        userInfo,
+                        socketId,
+                };
+        } else {
                 allCustomer.push({ customerId, userInfo, socketId });
         }
         return allCustomer;
 };
 
 const addSeller = (sellerId, sellerInfo, socketId) => {
-        const checkSeller = allSeller.some((seller) => seller.sellerId.toString() == sellerId.toString());
-        if (!checkSeller) {
+        const existingSellerIndex = allSeller.findIndex(
+                (seller) => seller.sellerId.toString() == sellerId.toString()
+        );
+
+        if (existingSellerIndex !== -1) {
+                allSeller[existingSellerIndex] = {
+                        ...allSeller[existingSellerIndex],
+                        sellerInfo,
+                        socketId,
+                };
+        } else {
                 allSeller.push({ sellerId, sellerInfo, socketId });
         }
         return allSeller;
@@ -124,11 +143,15 @@ io.on("connection", (socket) => {
         console.log("Client connected:", socket.id);
         socket.on("add_user", (customerId, userInfo) => {
                 addUser(customerId, userInfo, socket.id);
+                socket.join(`customer:${customerId}`);
+                socket.emit("activeSeller", allSeller);
                 io.emit("activeCustomer", allCustomer);
         });
 
         socket.on("add_seller", (sellerId, sellerInfo) => {
                 addSeller(sellerId, sellerInfo, socket.id);
+                socket.join(`seller:${sellerId}`);
+                socket.emit("activeCustomer", allCustomer);
                 io.emit("activeSeller", allSeller);
         });
 
@@ -137,6 +160,8 @@ io.on("connection", (socket) => {
                         delete adminInfo["email"];
                         admin = adminInfo;
                         admin["socketId"] = socket.id;
+                        socket.emit("activeCustomer", allCustomer);
+                        socket.emit("activeSeller", allSeller);
                         io.emit("activeCustomer", allCustomer);
                         io.emit("activeSeller", allSeller);
                 }
@@ -147,7 +172,7 @@ io.on("connection", (socket) => {
                 const customer = findCustomer(message.receiverId);
 
                 if (customer) {
-                        socket.to(customer.socketId).emit("seller_message", message);
+                        io.to(customer.socketId).emit("seller_message", message);
                 }
         });
 
@@ -156,7 +181,7 @@ io.on("connection", (socket) => {
                 const seller = findSeller(message.receiverId);
 
                 if (seller) {
-                        socket.to(seller.socketId).emit("customer_message", message);
+                        io.to(seller.socketId).emit("customer_message", message);
                 }
         });
 
@@ -165,19 +190,22 @@ io.on("connection", (socket) => {
                 const seller = findSeller(message.receiverId);
 
                 if (seller) {
-                        socket.to(seller.socketId).emit("received_admin_message", message);
+                        io.to(seller.socketId).emit("received_admin_message", message);
                 }
         });
 
-        // seller to admin
+        // seller to admin — dùng io.to(socketId) để admin luôn nhận được (socket.to từ socket seller không ổn định)
         socket.on("send_message_seller_to_admin", (message) => {
-                if (admin) {
-                        socket.to(admin.socketId).emit("received_seller_message", message);
+                if (admin?.socketId) {
+                        io.to(admin.socketId).emit("received_seller_message", message);
                 }
         });
 
         socket.on("disconnect", () => {
                 console.log("❌ Client disconnected:", socket.id);
+                if (admin?.socketId === socket.id) {
+                        admin = {};
+                }
                 remove(socket.id);
                 io.emit("activeSeller", allSeller);
                 io.emit("activeCustomer", allCustomer);
@@ -186,6 +214,6 @@ io.on("connection", (socket) => {
 
 // Start server
 const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => {
+server.listen(PORT, process.env.API_BIND_HOST, () => {
         console.log(`🚀 Server is running on port ${PORT}`);
 });

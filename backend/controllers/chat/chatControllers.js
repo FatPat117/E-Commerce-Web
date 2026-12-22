@@ -280,6 +280,27 @@ const get_seller_messages = asyncHandler(async (req, res, next) => {
 
         return res.status(200).json(new ApiResponse(200, "Messages fetched successfully", { messages }));
 });
+
+/** Tin nhắn từ seller (senderId khác admin) tạo sau mốc since — dùng đồng bộ badge khi admin offline / reconnect */
+const get_admin_new_seller_messages = asyncHandler(async (req, res, next) => {
+        if (req.role !== "admin") {
+                return next(new ApiError(403, "Forbidden"));
+        }
+        const adminId = req._id.toString();
+        const sinceParam = req.query.since;
+        const since = sinceParam ? new Date(sinceParam) : new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+        if (Number.isNaN(since.getTime())) {
+                return next(new ApiError(400, "Invalid since"));
+        }
+
+        const messages = await AdminSellerMessage.find({
+                senderId: { $ne: adminId },
+                createdAt: { $gte: since },
+        }).sort({ createdAt: 1 });
+
+        return res.status(200).json(new ApiResponse(200, "ok", { messages }));
+});
+
 export default {
         add_customer_friend,
         send_message_to_seller,
@@ -290,4 +311,5 @@ export default {
         send_message_admin_to_seller,
         get_admin_messages,
         get_seller_messages,
+        get_admin_new_seller_messages,
 };

@@ -7,15 +7,22 @@ class QueryProducts {
         }
 
         categoryQuery() {
-                this.products = this.query.category
-                        ? this.products.filter((product) => product.category == this.query.category)
-                        : this.products;
+                const cat = this.query.category;
+                const allCategories =
+                        !cat ||
+                        String(cat).trim() === "" ||
+                        String(cat).trim().toLowerCase() === "all category";
+                this.products = allCategories
+                        ? this.products
+                        : this.products.filter((product) => product.category == cat);
                 return this;
         }
 
         ratingQuery() {
                 this.products = this.query.rating
-                        ? this.products.filter((product) => parseInt(product.rating) <= parseInt(this.query.rating))
+                        ? this.products.filter(
+                                  (product) => Math.floor(Number(product.rating || 0)) >= Number(this.query.rating)
+                          )
                         : this.products;
                 return this;
         }

@@ -15,8 +15,32 @@ import ApiError from "../../utils/ApiError.js";
 import ApiResponse from "../../utils/ApiResponse.js";
 import asyncHandler from "../../utils/asyncHandler.js";
 dotenv.config();
+
+// Use UTC month boundaries for both dashboards, including months with no orders.
+const getActivity = async (model, filter = {}) => {
+        const now = new Date();
+        const months = Array.from({ length: 10 }, (_, i) =>
+                new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 9 + i, 1))
+        );
+        const rows = await model.aggregate([
+                { $match: { ...filter, createdAt: { $gte: months[0], $lte: now } } },
+                {
+                        $group: {
+                                _id: { $dateToString: { format: "%Y-%m", date: "$createdAt" } },
+                                orders: { $sum: 1 },
+                                paid: { $sum: { $cond: [{ $eq: ["$paymentStatus", "paid"] }, "$price", 0] } },
+                        },
+                },
+        ]);
+        return months.map(date => {
+                const month = date.toISOString().slice(0, 7);
+                const row = rows.find(item => item._id === month);
+                return { month, orders: row?.orders ?? 0, paid: row?.paid ?? 0 };
+        });
+};
+
 const get_admin_dashboard_data = asyncHandler(async (req, res) => {
-        const [totalSaleAgg, totalProduct, totalOrder, totalSeller, messages, recentOrders] = await Promise.all([
+        const [totalSaleAgg, totalProduct, totalOrder, totalSeller, messages, recentOrders, activity] = await Promise.all([
                 // tổng tiền trong ví
                 MyShopWallet.aggregate([{ $group: { _id: null, totalAmount: { $sum: "$amount" } } }]),
 
@@ -30,10 +54,11 @@ const get_admin_dashboard_data = asyncHandler(async (req, res) => {
                 Seller.countDocuments(),
 
                 // tin nhắn admin gần nhất
-                AdminSellerMessage.find().limit(3),
+                AdminSellerMessage.find().sort({ createdAt: -1 }).limit(3),
 
                 // order gần nhất
                 CustomerOrder.find().sort({ createdAt: -1 }).limit(5),
+                getActivity(CustomerOrder),
         ]);
 
         const totalSale = totalSaleAgg[0]?.totalAmount ?? 0;
@@ -46,6 +71,7 @@ const get_admin_dashboard_data = asyncHandler(async (req, res) => {
                         totalSeller,
                         messages,
                         recentOrders,
+                        activity,
                 })
         );
 });
@@ -73,7 +99,7 @@ const get_seller_dashboard_data = asyncHandler(async (req, res, next) => {
 
         const messages = await SellerCustomerMessage.find({
                 $or: [{ senderId: new mongoose.Types.ObjectId(id) }, { receiverId: new mongoose.Types.ObjectId(id) }],
-        }).limit(3);
+        }).sort({ createdAt: -1 }).limit(3);
 
         const recentOrders = await AuthOrder.find({ sellerId: new mongoose.Types.ObjectId(id) })
                 .sort({ createdAt: -1 })
@@ -87,6 +113,7 @@ const get_seller_dashboard_data = asyncHandler(async (req, res, next) => {
                         totalPendingOrder: totalPendingOrder || 0,
                         messages: messages || [],
                         recentOrders: recentOrders || [],
+                        activity: await getActivity(AuthOrder, { sellerId: new mongoose.Types.ObjectId(id) }),
                 })
         );
 });

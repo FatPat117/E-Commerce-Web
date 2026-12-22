@@ -31,6 +31,18 @@ const customerOrderSchema = new mongoose.Schema(
                         type: String,
                         required: true,
                 },
+                voucherCode: {
+                        type: String,
+                        default: "",
+                },
+                voucherDiscount: {
+                        type: Number,
+                        default: 0,
+                },
+                voucherRedeemed: {
+                        type: Boolean,
+                        default: false,
+                },
         },
         { timestamps: true }
 );

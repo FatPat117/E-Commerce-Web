@@ -176,6 +176,17 @@ const confirm_payment_request = asyncHandler(async (req, res, next) => {
         //         destination: stripeId,
         // });
 
+        const io = req.app.get("io");
+        if (io && payment.sellerId) {
+                const sellerIdStr = payment.sellerId.toString();
+                io.to(`seller:${sellerIdStr}`).emit("withdraw_request_approved", {
+                        sellerId: sellerIdStr,
+                        paymentId: payment._id.toString(),
+                        amount: payment.amount,
+                        message: `Yêu cầu rút $${payment.amount} đã được admin chấp nhận.`,
+                });
+        }
+
         res.status(200).json(new ApiResponse(200, "Payment request confirmed successfully", { payment }));
 });
 
